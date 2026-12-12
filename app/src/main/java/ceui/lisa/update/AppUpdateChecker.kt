@@ -284,8 +284,8 @@ object AppUpdateChecker {
     }
 
     fun isNewerVersion(remote: String, current: String): Boolean {
-        val remoteParts = remote.split(".").mapNotNull { it.toIntOrNull() }
-        val currentParts = current.split(".").mapNotNull { it.toIntOrNull() }
+        val remoteParts = parseVersionParts(remote)
+        val currentParts = parseVersionParts(current)
         val maxLen = maxOf(remoteParts.size, currentParts.size)
         for (i in 0 until maxLen) {
             val r = remoteParts.getOrElse(i) { 0 }
@@ -295,6 +295,16 @@ object AppUpdateChecker {
         }
         return false
     }
+
+    /**
+     * 从版本串里按出现顺序抽出全部数字段。
+     *
+     * 不能用 `split(".").toIntOrNull()`：派生版本号带字母前缀（本 fork 是 `A1.0.0`），
+     * 那样会把 `"A1"` 整段丢掉，`A1.0.0` 被当成 `[0, 0]`，然后对着 `v1.0.0` 的 Release
+     * 永远判定「有新版本」。抽数字段后 `A1.0.0` / `v1.0.0` / `1.0.0` 都是 `[1, 0, 0]`。
+     */
+    private fun parseVersionParts(version: String): List<Int> =
+        Regex("\\d+").findAll(version).mapNotNull { it.value.toIntOrNull() }.toList()
 
     fun findApkAsset(release: GitHubRelease): GitHubAsset? {
         val assets = release.assets ?: return null

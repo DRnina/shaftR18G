@@ -1,5 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name">Shaft</string>
+    <string name="app_name">ShaftR18G</string>
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
     <string name="nav_header_title">Android Studio</string>
@@ -362,7 +362,9 @@
     <string name="string_29">捐助作者</string>
     <string name="string_30">捐赠者列表</string>
     <string name="string_31">Github</string>
-    <string name="string_32">https://github.com/CeuiLiSA/Pixiv-Shaft</string>
+    <string name="string_32">https://github.com/DRnina/shaftR18G</string>
+    <string name="about_follow_x">X（Twitter）@DR_nina_fo_bili</string>
+    <string name="about_derivative_notice">本应用基于 CeuiLiSA/Pixiv-Shaft 修改，遵循 GPL-2.0 协议开源。原作者版权归 CeuiLiSA 所有。</string>
     <string name="string_33">个人介绍：</string>
     <string name="string_34">个人主页：</string>
     <string name="string_35">Twitter：</string>

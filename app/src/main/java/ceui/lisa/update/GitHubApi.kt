@@ -38,7 +38,9 @@ interface GitHubApi {
 
     companion object {
         const val BASE_URL = "https://api.github.com/"
-        const val OWNER = "CeuiLiSA"
-        const val REPO = "Pixiv-Shaft"
+        // 「关于 → 检查更新 / 版本历史」读的是这个仓库的 releases。
+        // 派生版本指向自己的仓库；想改成别的 fork 只改这两行。
+        const val OWNER = "DRnina"
+        const val REPO = "shaftR18G"
     }
 }

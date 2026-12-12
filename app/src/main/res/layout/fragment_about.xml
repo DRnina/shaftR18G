@@ -188,47 +188,15 @@
                 </RelativeLayout>
 
                 <RelativeLayout
-                    android:id="@+id/go_weibo"
+                    android:id="@+id/go_x"
                     style="@style/M3SetRow"
-                    android:background="@drawable/wit_row_mid">
+                    android:background="@drawable/wit_row_single">
 
                     <LinearLayout style="@style/M3SetTexts">
 
                         <TextView
                             style="@style/M3SetTitle"
-                            android:text="@string/string_200" />
-                    </LinearLayout>
-
-                    <TextView style="@style/M3SetArrow" />
-
-                </RelativeLayout>
-
-                <RelativeLayout
-                    android:id="@+id/go_telegram"
-                    style="@style/M3SetRow"
-                    android:background="@drawable/wit_row_mid">
-
-                    <LinearLayout style="@style/M3SetTexts">
-
-                        <TextView
-                            style="@style/M3SetTitle"
-                            android:text="@string/string_201" />
-                    </LinearLayout>
-
-                    <TextView style="@style/M3SetArrow" />
-
-                </RelativeLayout>
-
-                <RelativeLayout
-                    android:id="@+id/go_qq"
-                    style="@style/M3SetRow"
-                    android:background="@drawable/wit_row_bottom">
-
-                    <LinearLayout style="@style/M3SetTexts">
-
-                        <TextView
-                            style="@style/M3SetTitle"
-                            android:text="@string/string_225" />
+                            android:text="@string/about_follow_x" />
                     </LinearLayout>
 
                     <TextView style="@style/M3SetArrow" />
@@ -338,6 +306,16 @@
                     <TextView style="@style/M3SetArrow" />
 
                 </RelativeLayout>
+
+                <!-- GPL-2.0 要求的分发声明：本派生版本必须注明来源与协议 -->
+                <TextView
+                    android:id="@+id/derivative_notice"
+                    style="@style/M3SetDesc"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginBottom="8dp"
+                    android:text="@string/about_derivative_notice" />
 
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
