@@ -51,13 +51,18 @@ object SettingsCatalog {
     @JvmField val BOOKMARKS = Category("bookmarks", R.string.settings_cat_bookmark, R.drawable.ic_setcat_heart)
     @JvmField val DOWNLOAD = Category("download", R.string.string_377, R.drawable.ic_setcat_download)
     @JvmField val AI = Category("ai", R.string.settings_cat_ai, R.drawable.ic_setcat_sparkle)
+    /**
+     * 「18G」：散落在「界面」「浏览与搜索」两处的 R-18G 开关的集中入口。
+     * 页内开关与旧位置读写**同一批 Settings 字段**，所以两处天然同步，旧位置保持原样。
+     */
+    @JvmField val R18G = Category("r18g", R.string.settings_cat_r18g, R.drawable.ic_setcat_photo)
     @JvmField val DATA = Category("data", R.string.settings_cat_data, R.drawable.ic_setcat_backup)
     @JvmField val EXPERIMENTAL = Category("experimental", R.string.experimental_section, R.drawable.ic_setcat_science)
 
     @JvmField
     val categories = listOf(
         ACCOUNT, NETWORK, APPEARANCE, BROWSING, VIEWING,
-        BOOKMARKS, DOWNLOAD, AI, DATA, EXPERIMENTAL,
+        BOOKMARKS, DOWNLOAD, AI, R18G, DATA, EXPERIMENTAL,
     )
 
     val entries: List<Entry> = buildList {
@@ -114,6 +119,7 @@ object SettingsCatalog {
         add(Entry(APPEARANCE, "use_account_avatar_as_drawer_icon_rela", R.string.use_account_avatar_as_drawer_icon, R.string.use_account_avatar_as_drawer_icon_desc, keywords = "头像 账号头像 侧边栏 抽屉 菜单 左上角 图标 avatar profile drawer menu icon sidebar"))
         add(Entry(APPEARANCE, "recommend_page_order_rela", R.string.recommend_page_content, R.string.recommend_page_content_desc, keywords = "推荐作品 热门标签 推荐页 顺序 排序 插画 小说 recommend hot tags tab order"))
         add(Entry(APPEARANCE, "main_view_r18_rela", R.string.string_359, keywords = "r18 r页 主页 首页 涩图"))
+        add(Entry(APPEARANCE, "r18g_rank_only_rela", R.string.r18g_rank_only, R.string.r18g_rank_only_desc, keywords = "r18g guro g向 猎奇 仅g 只看g r页面 g榜 主页 首页 rank g only grotesque"))
         // 别名按整串子串匹配（同上），「平板双栏」「左右分屏」这类连写说法各铺一遍
         add(Entry(APPEARANCE, "tablet_layout_rela", R.string.tablet_layout, R.string.tablet_layout_desc, keywords = "平板 平板适配 平板排版 平板布局 双栏 平板双栏 侧边栏 侧边导航 导航栏 大屏 宽屏 折叠屏 瀑布流 列数 详情页 tablet layout large screen foldable navigation rail sidebar"))
         add(Entry(APPEARANCE, "tablet_detail_swap_sides_rela", R.string.tablet_detail_swap_sides, R.string.tablet_detail_swap_sides_desc, keywords = "平板 平板详情 左右互换 左右颠倒 左右对调 镜像 右手 单手 作品在右 图片在右 详情页 tablet swap sides mirror right hand one hand"))
@@ -135,6 +141,11 @@ object SettingsCatalog {
         add(Entry(BROWSING, "auto_refresh_home_feed_rela", R.string.auto_refresh_home_feed, R.string.auto_refresh_home_feed_desc, keywords = "自动刷新 首页 推荐 启动 冷启动 换一批 错过 auto refresh home recommend"))
         if (!ceui.lisa.BuildConfig.IS_LITE) {
             add(Entry(BROWSING, "include_r18_in_home_feed_rela", R.string.include_r18_in_home_feed, R.string.include_r18_in_home_feed_desc, keywords = "首页 r18 推荐 官网 涩图 成人 限制 home r18 recommend"))
+            add(Entry(BROWSING, "r18g_feed_only_rela", R.string.r18g_feed_only, R.string.r18g_feed_only_desc, keywords = "首页 r18g guro g向 猎奇 仅g 只看g 推荐流 home feed r18g grotesque only"))
+            add(Entry(BROWSING, "r18g_discovery_boost_rela", R.string.r18g_discovery_boost, R.string.r18g_discovery_boost_desc, keywords = "发现 强化 r18g guro g向 猎奇 总开关 discovery boost r18g"))
+            add(Entry(BROWSING, "r18g_new_works_only_rela", R.string.r18g_new_works_only, keywords = "最新 新作 仅g r18g new works latest"))
+            add(Entry(BROWSING, "r18g_recent_hot_only_rela", R.string.r18g_recent_hot_only, keywords = "当前最热 实时 热门 仅g r18g recent hot"))
+            add(Entry(BROWSING, "r18g_site_recommend_only_rela", R.string.r18g_site_recommend_only, keywords = "本月收藏 站长推荐 趋势 仅g r18g trending site recommend"))
         }
         add(Entry(BROWSING, "save_history_rela", R.string.save_view_history, keywords = "浏览历史 历史记录 足迹 history"))
         add(Entry(BROWSING, "cloud_history_sync_rela", R.string.cloud_history_sync, keywords = "云同步 历史同步 多设备 cloud sync"))
@@ -316,6 +327,7 @@ object SettingsCatalog {
             BOOKMARKS.key -> FragmentSettingsBookmarks()
             DOWNLOAD.key -> FragmentSettingsDownload()
             AI.key -> FragmentSettingsAi()
+            R18G.key -> FragmentSettingsR18G()
             DATA.key -> FragmentSettingsData()
             EXPERIMENTAL.key -> FragmentSettingsExperimental()
             else -> FragmentSettingsHub()

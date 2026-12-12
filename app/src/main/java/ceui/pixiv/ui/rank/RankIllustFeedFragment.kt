@@ -54,12 +54,22 @@ class RankIllustFeedFragment : IllustFeedFragment() {
     }
     private val skipR18Filter: Boolean get() = mode.contains("r18")
 
+    /**
+     * 「主页 R 页面仅显示 R-18G」：Pixiv 只提供 week_r18g 一个原生 G 榜，其余榜单没有 G 版，
+     * 所以打开后由客户端按 x_restrict == 2 二次过滤（1 = R-18，2 = R-18G）。
+     * 默认 false，RankActivity 的 14 个 tab 全部不受影响。
+     */
+    private val r18gOnly: Boolean by lazy(LazyThreadSafetyMode.NONE) {
+        requireArguments().getBoolean(ARG_R18G_ONLY, false)
+    }
+
     override val feedViewModel by feedViewModels(autoLoad = false) {
         // 零捕获约定（见 feedViewModels 文档）：source/mapper 归 VM 长期持有，
         // 只捕获局部值、映射走伴生函数，不把 Fragment 实例钉进 VM
         val mode = mode
         val queryDate = queryDate
         val skipR18Filter = skipR18Filter
+        val r18gOnly = r18gOnly
         // 应用级对象，捕获它不会把 Fragment 钉进 VM
         val pool = discoveryPool
         val api = apiProvider
@@ -70,23 +80,25 @@ class RankIllustFeedFragment : IllustFeedFragment() {
                 slot = "rank-$mode",
                 initialFetch = { api.get().getRankingIllusts(mode, queryDate) },
             ) { resp, phase ->
-                mapRankPage(pool, resp.displayList, phase, mode, skipR18Filter)
+                mapRankPage(pool, resp.displayList, phase, mode, skipR18Filter, r18gOnly)
             }
         } else {
             pixivFeedSource({ api.get().getRankingIllusts(mode, queryDate) }) { resp, phase ->
-                mapRankPage(pool, resp.displayList, phase, mode, skipR18Filter)
+                mapRankPage(pool, resp.displayList, phase, mode, skipR18Filter, r18gOnly)
             }
         }
     }
 
     /** 详情 pager 回流的页也要跳过 R18 过滤，否则 R18 榜续拉整页被清空。 */
     override fun feedItemFromBean(bean: Illust?): IllustFeedItem? {
+        if (r18gOnly && (bean?.x_restrict ?: 0) != 2) return null
         return IllustFeedItem.of(bean, skipR18Filter)
     }
 
     companion object {
         private const val ARG_MODE = "rank_mode"
         private const val ARG_DATE = "rank_date"
+        private const val ARG_R18G_ONLY = "rank_r18g_only"
 
         /** 与 RankActivity 的 tab 标题一一对应（顺序即 tab 顺序）。 */
         @JvmField
@@ -102,11 +114,17 @@ class RankIllustFeedFragment : IllustFeedFragment() {
         )
 
         @JvmStatic
-        fun newInstance(mode: String, date: String?): RankIllustFeedFragment {
+        @JvmOverloads
+        fun newInstance(
+            mode: String,
+            date: String?,
+            r18gOnly: Boolean = false,
+        ): RankIllustFeedFragment {
             return RankIllustFeedFragment().apply {
                 arguments = Bundle().apply {
                     putString(ARG_MODE, mode)
                     putString(ARG_DATE, date)
+                    putBoolean(ARG_R18G_ONLY, r18gOnly)
                 }
             }
         }
@@ -123,6 +141,7 @@ class RankIllustFeedFragment : IllustFeedFragment() {
             phase: FeedLoadPhase,
             mode: String,
             skipR18Filter: Boolean,
+            r18gOnly: Boolean,
         ): List<FeedItem> {
             // 对齐 legacy RankIllustRepo：过滤前的整页喂给 DiscoveryPool（它内部自带去重/静音判断）。
             // 缓存恢复不喂（旧数据画像无意义、且违反重放安全）。
@@ -134,6 +153,8 @@ class RankIllustFeedFragment : IllustFeedFragment() {
             }
             val filterBookmarked = Shaft.sSettings.isFilterRankBookmarked
             return illusts.mapNotNull { illust ->
+                // 喂画像池在前，这里只决定「显示什么」：G 向开关按 x_restrict==2 二次过滤
+                if (r18gOnly && (illust.x_restrict ?: 0) != 2) return@mapNotNull null
                 if (filterBookmarked && illust.isBookmarked) return@mapNotNull null
                 IllustFeedItem.of(illust, skipR18Filter)
             }

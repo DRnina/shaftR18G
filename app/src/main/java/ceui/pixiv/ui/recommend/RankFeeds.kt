@@ -47,6 +47,8 @@ internal fun ShaftApiV2.TrendingWorkItem.toIllustFeedItem(
     score: Float,
     skipAiFilter: Boolean = false,
     logTag: String = "RankFeed",
+    /** 「R18G 强化（发现页）」子开关：true 时只放行 x_restrict==2（1=R-18，2=R-18G）。 */
+    r18gOnly: Boolean = false,
 ): IllustFeedItem? {
     val json = bean ?: return null
     val illust = try {
@@ -55,6 +57,8 @@ internal fun ShaftApiV2.TrendingWorkItem.toIllustFeedItem(
         Timber.tag(logTag).w(e, "skip malformed illust bean id=$target_id")
         return null
     } ?: return null
+    // 开关命中时先按限制级筛掉，省掉后面一整条 FeedItem 构造
+    if (r18gOnly && (illust.x_restrict ?: 0) != 2) return null
     // payload 里的收藏态是上报者的,清零让用户以自己名义收藏。
     return IllustFeedItem.of(
         illust.withTrendingScore(score).withBookmarked(false),
@@ -65,6 +69,8 @@ internal fun ShaftApiV2.TrendingWorkItem.toIllustFeedItem(
 internal fun ShaftApiV2.TrendingWorkItem.toNovelFeedItem(
     score: Float,
     logTag: String = "RankFeed",
+    /** 「R18G 强化（发现页）」子开关：true 时只放行 x_restrict==2（1=R-18，2=R-18G）。 */
+    r18gOnly: Boolean = false,
 ): NovelFeedItem? {
     val json = bean ?: return null
     val novel = try {
@@ -73,6 +79,7 @@ internal fun ShaftApiV2.TrendingWorkItem.toNovelFeedItem(
         Timber.tag(logTag).w(e, "skip malformed novel bean id=$target_id")
         return null
     } ?: return null
+    if (r18gOnly && (novel.x_restrict ?: 0) != 2) return null
     // 清上报者收藏态;热度分不是 Novel 的字段,单独带进 NovelFeedItem。
     return NovelFeedItem.of(novel.copy(is_bookmarked = false), score)
 }

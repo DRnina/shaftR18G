@@ -277,12 +277,30 @@
     <string name="woman_like">女性向</string>
     <string name="self_done">原创</string>
     <string name="new_fish">新人</string>
-    <string name="r_eighteen">今日R</string>
+    <string name="r_eighteen" >今日R</string>
     <string name="r_eighteen_weekly_rank">本周R</string>
     <string name="r_eighteen_male_rank">男性R</string>
     <string name="r_eighteen_female_rank">女性R</string>
     <string name="r_eighteen_ai_rank">AI生成R</string>
     <string name="r_eighteen_guro_rank">本周G</string>
+    <!-- 「主页 R 页面仅显示 R-18G」开启后替换上面的 R 文案：Pixiv 只有 week_r18g 一个原生 G 榜，
+         其余四个由客户端按 x_restrict==2 从对应 R18 榜过滤，所以名字要跟着换成 G。 -->
+    <string name="r_eighteen_g">今日G</string>
+    <string name="r_eighteen_male_g_rank">男性G</string>
+    <string name="r_eighteen_female_g_rank">女性G</string>
+    <string name="r_eighteen_ai_g_rank">AI生成G</string>
+    <string name="r18g_rank_only">R 页面仅显示 R-18G 内容</string>
+    <string name="r18g_rank_only_desc">开启后主页 R 页面的 5 个榜（今日/本周/男性/女性/AI生成）都换成 G 版，只保留 x_restrict=2 的作品。R-18G 作品本身较少，列表可能很短。重启后生效</string>
+    <string name="r18g_feed_only">首页推荐仅包含 R-18G 作品</string>
+    <string name="r18g_feed_only_desc">需先开启上面的「首页推荐包含 R-18 作品」。开启后推荐流只保留 R-18G（x_restrict=2）的作品，其余全部过滤</string>
+    <string name="r18g_feed_only_need_r18">请先开启「首页推荐包含 R-18 作品」</string>
+    <!-- 发现页 R18G 强化：总开关 + 三个货架子开关（最新 / 当前最热 / 本月收藏），子开关受总开关约束 -->
+    <string name="r18g_discovery_boost">R18G 强化（发现页）</string>
+    <string name="r18g_discovery_boost_desc">总开关。开启后下面三个「仅 R-18G」才可用，它们分别作用于「发现」页的最新 / 当前最热 / 本月收藏，可各自独立打开</string>
+    <string name="r18g_new_works_only">「最新」仅显示 R-18G</string>
+    <string name="r18g_recent_hot_only">「当前最热」仅显示 R-18G</string>
+    <string name="r18g_site_recommend_only">「本月收藏」仅显示 R-18G</string>
+    <string name="r18g_discovery_child_need_boost">请先开启「R18G 强化（发现页）」</string>
     <string name="ranking_list">排行榜</string>
     <string name="recmd_for_you">为你推荐</string>
     <string name="email_address">邮箱地址</string>
@@ -2440,6 +2458,18 @@
     <string name="search_filter_v3_r18_all">全部</string>
     <string name="search_filter_v3_r18_safe">仅安全</string>
     <string name="search_filter_v3_r18_only">仅 R-18</string>
+    <string name="search_filter_v3_r18g_only">仅 R-18G</string>
+    <string name="settings_cat_r18g">18G</string>
+    <!-- 搜索自动补页（只在「仅 R-18G」搜索档生效） -->
+    <string name="search_auto_fill_target">搜索自动补页</string>
+    <string name="search_auto_fill_target_desc">仅「仅 R-18G」搜索档生效。一页筛完不足这个条数就自动连拉下一页，最多补 10 页。选「关闭」= 不补</string>
+    <string name="search_auto_fill_off">关闭</string>
+    <string name="search_auto_fill_custom">自定义…</string>
+    <string name="search_auto_fill_count">%1$d 条</string>
+    <string name="search_auto_fill_popular">热度排序也补页</string>
+    <string name="search_auto_fill_popular_desc">按热度排序时每补一页都要借一次 Premium 号，会成倍消耗额度。默认关闭</string>
+    <string name="search_auto_fill_custom_title">补页目标条数</string>
+    <string name="search_auto_fill_custom_hint">输入条数，0 = 关闭</string>
     <string name="search_cache_empty">缓存中没有符合搜索条件的作品</string>
     <string name="search_cache_bypass">绕过缓存</string>
 
@@ -4101,6 +4131,7 @@
     <string name="webdav_unsaved_message">WebDAV 配置已修改，退出前是否保存？</string>
     <!-- 瀑布流卡片的角标（见 ceui.pixiv.widget.IllustBadgeRowView）。技术标记，不进翻译。 -->
     <string name="illust_badge_r18" translatable="false">R-18</string>
+    <string name="illust_badge_r18g" translatable="false">R-18G</string>
     <string name="illust_badge_panorama" translatable="false">W</string>
     <string name="illust_badge_gif" translatable="false">GIF</string>
     <string name="illust_badge_ai" translatable="false">AI</string>

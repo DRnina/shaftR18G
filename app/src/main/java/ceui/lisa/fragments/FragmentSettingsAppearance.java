@@ -645,6 +645,18 @@ public class FragmentSettingsAppearance extends SettingsPageFragment<FragmentSet
         });
         baseBind.mainViewR18Rela.setOnClickListener(v -> baseBind.mainViewR18.performClick());
 
+        // R 页面仅显示 R-18G：客户端按 x_restrict==2 二次过滤（Pixiv 只有 week_r18g 一个原生 G 榜）
+        baseBind.r18gRankOnly.setChecked(Shaft.sSettings.isR18gRankOnly());
+        baseBind.r18gRankOnly.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                Shaft.sSettings.setR18gRankOnly(isChecked);
+                Common.showToast(getString(R.string.please_restart_app), 2);
+                Local.setSettings(Shaft.sSettings);
+            }
+        });
+        baseBind.r18gRankOnlyRela.setOnClickListener(v -> baseBind.r18gRankOnly.performClick());
+
         // 平板适配排版（#1087，见 TabletLayout）：各处渲染时读，首页回到前台即重排，不用重启
         baseBind.tabletLayout.setChecked(Shaft.sSettings.isTabletLayout());
         baseBind.tabletLayout.setOnCheckedChangeListener((buttonView, isChecked) -> {

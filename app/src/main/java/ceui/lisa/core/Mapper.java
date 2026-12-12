@@ -88,10 +88,18 @@ public class Mapper<T extends ListShow<?>> implements ResponseMapper<T> {
         return this;
     }
 
-    /** 该作品是否被搜索 R18 三档拒掉（isR18 = x_restrict > 0）。不限档恒不拒。 */
-    private boolean searchR18Rejects(boolean isR18) {
-        if (searchR18Restriction == 1) return isR18;    // 仅安全：R18 全去掉
-        if (searchR18Restriction == 2) return !isR18;   // 仅 R-18：全年龄全去掉
+    /**
+     * 该作品是否被搜索 R18 档拒掉。不限档恒不拒。
+     *
+     * 参数是**原始** x_restrict（1=R-18，2=R-18G，其余当全年龄）：「仅 R-18G」要能把它和
+     * 「仅 R-18」区分开，只收 boolean 的话两档没法分别表达。
+     */
+    private boolean searchR18Rejects(Integer xRestrict) {
+        int xr = xRestrict == null ? 0 : xRestrict;
+        boolean isR18 = xr > 0;
+        if (searchR18Restriction == 1) return isR18;      // 仅安全：R18 全去掉
+        if (searchR18Restriction == 2) return !isR18;     // 仅 R-18：全年龄全去掉
+        if (searchR18Restriction == 3) return xr != 2;    // 仅 R-18G：非 G 全去掉
         return false;
     }
 
@@ -115,7 +123,7 @@ public class Mapper<T extends ListShow<?>> implements ResponseMapper<T> {
                 boolean isUserBanned = IllustNovelFilter.judgeUserID(illust);
                 boolean isR18FilterBanned = !skipR18Filter && IllustNovelFilter.judgeR18Filter(illust);
                 if (isTagBanned || isIdBanned || isUserBanned || isR18FilterBanned
-                        || searchR18Rejects(illust.isR18File())
+                        || searchR18Rejects(illust.getX_restrict())
                         // 仅看 AI：剔除非 AI 作品。判定统一走 IllustNovelFilter.isAiWork
                         // （官方 ai_type + 标签规则，issue #1252），且必须留在 `searchOnlyAi &&`
                         // 之后短路——标签匹配要读设置、逐条规范化比较，没开「仅看 AI」的列表
@@ -142,7 +150,7 @@ public class Mapper<T extends ListShow<?>> implements ResponseMapper<T> {
                 // 小说专属：正文字数区间 + 超长标签名自动屏蔽（issue #743）。插画分支不挂。
                 boolean isSpamBanned = IllustNovelFilter.judgeNovelSpam(novel);
                 if (isTagBanned || isIdBanned || isUserBanned || isR18FilterBanned || isSpamBanned
-                        || searchR18Rejects(novel.getX_restrict() != null && novel.getX_restrict() > 0)
+                        || searchR18Rejects(novel.getX_restrict())
                         // 仅看 AI：剔除非 AI 小说（同插画分支，统一走 isAiWork 且保持惰性）
                         || (searchOnlyAi && !IllustNovelFilter.isAiWork(novel))) {
                     dash.add(o);

@@ -628,6 +628,7 @@ class SearchFilterV3BottomSheet : V3BottomSheetBase() {
         when (filter.r18Mode) {
             R18Mode.SafeOnly -> flags += getString(R.string.search_filter_v3_r18_safe)
             R18Mode.R18Only  -> flags += getString(R.string.search_filter_v3_r18_only)
+            R18Mode.R18GOnly -> flags += getString(R.string.search_filter_v3_r18g_only)
             R18Mode.All -> Unit
         }
         // 「可能妨碍搜索的作品」：默认是「显示」（＝不传参数），只有关掉才上摘要。

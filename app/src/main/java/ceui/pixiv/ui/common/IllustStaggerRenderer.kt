@@ -665,8 +665,12 @@ private fun buildBadges(
         }
         DownloadBadgeState.NONE -> Unit
     }
-    if (bean.isR18File()) {
-        out += IllustBadgeRowView.Badge(res.getString(R.string.illust_badge_r18))
+    // 角标按 x_restrict 分两档：1 = R-18，2 = R-18G。
+    // 历史实现是 isR18File()（>0 恒真）一律画 R-18，G 向作品看不出差别。
+    when (bean.x_restrict ?: 0) {
+        2 -> out += IllustBadgeRowView.Badge(res.getString(R.string.illust_badge_r18g))
+        1 -> out += IllustBadgeRowView.Badge(res.getString(R.string.illust_badge_r18))
+        else -> Unit
     }
     if (bean.page_count > 1) {
         out += IllustBadgeRowView.Badge(res.getString(R.string.illust_badge_pages, bean.page_count))

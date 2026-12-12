@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  「18G」设置分类：把散落在「界面」「浏览与搜索」两处的 R-18G 开关集中一份。
+
+  这里的开关与旧位置**读写同一批 Settings 字段**，不存在两套存储，也不需要同步逻辑：
+  改任意一边，另一边下次打开就是新值。旧位置保持原样没动。
+
+  搜索页的「仅 R-18G」不在这里：它是搜索时的临时条件（SearchFilterV3），不是持久设置。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/v3_bg"
+    android:orientation="vertical">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/shaftToolbarBackground"
+        android:elevation="@dimen/six_dp"
+        android:fitsSystemWindows="true"
+        android:theme="?attr/shaftAppBarOverlay"
+        app:navigationIcon="@drawable/ic_toolbar_back_24"
+        app:popupTheme="@style/AppTheme.PopupOverlay"
+        app:title=" "
+        app:titleTextColor="?attr/shaftOnToolbar">
+
+        <TextView
+            android:id="@+id/toolbar_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="@string/settings_cat_r18g"
+            android:textColor="?attr/shaftOnToolbar"
+            android:textSize="18sp" />
+
+    </androidx.appcompat.widget.Toolbar>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingBottom="32dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/parent_linear"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="16dp">
+
+            <!-- ===== 第 1 组：发现页三个货架 ===== -->
+            <RelativeLayout
+                android:id="@+id/r18g_discovery_boost_rela"
+                style="@style/M3SetRow"
+                android:background="@drawable/wit_row_top">
+
+                <LinearLayout style="@style/M3SetTexts">
+
+                    <TextView
+                        style="@style/M3SetTitle"
+                        android:text="@string/r18g_discovery_boost" />
+
+                    <TextView
+                        style="@style/M3SetDesc"
+                        android:text="@string/r18g_discovery_boost_desc" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/r18g_discovery_boost"
+                    style="@style/M3SetSwitch" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/r18g_new_works_only_rela"
+                style="@style/M3SetRow"
+                android:background="@drawable/wit_row_mid">
+
+                <LinearLayout style="@style/M3SetTexts">
+
+                    <TextView
+                        style="@style/M3SetTitle"
+                        android:text="@string/r18g_new_works_only" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/r18g_new_works_only"
+                    style="@style/M3SetSwitch" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/r18g_recent_hot_only_rela"
+                style="@style/M3SetRow"
+                android:background="@drawable/wit_row_mid">
+
+                <LinearLayout style="@style/M3SetTexts">
+
+                    <TextView
+                        style="@style/M3SetTitle"
+                        android:text="@string/r18g_recent_hot_only" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/r18g_recent_hot_only"
+                    style="@style/M3SetSwitch" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/r18g_site_recommend_only_rela"
+                style="@style/M3SetRow"
+                android:background="@drawable/wit_row_bottom">
+
+                <LinearLayout style="@style/M3SetTexts">
+
+                    <TextView
+                        style="@style/M3SetTitle"
+                        android:text="@string/r18g_site_recommend_only" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/r18g_site_recommend_only"
+                    style="@style/M3SetSwitch" />
+
+            </RelativeLayout>
+
+            <!-- ===== 第 2 组：首页推荐 ===== -->
+            <RelativeLayout
+                android:id="@+id/r18g_feed_only_rela"
+                style="@style/M3SetRow"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/wit_row_single">
+
+                <LinearLayout style="@style/M3SetTexts">
+
+                    <TextView
+                        style="@style/M3SetTitle"
+                        android:text="@string/r18g_feed_only" />
+
+                    <TextView
+                        style="@style/M3SetDesc"
+                        android:text="@string/r18g_feed_only_desc" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/r18g_feed_only"
+                    style="@style/M3SetSwitch" />
+
+            </RelativeLayout>
+
+            <!-- ===== 第 3 组：主页 R 页面 ===== -->
+            <RelativeLayout
+                android:id="@+id/r18g_rank_only_rela"
+                style="@style/M3SetRow"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/wit_row_single">
+
+                <LinearLayout style="@style/M3SetTexts">
+
+                    <TextView
+                        style="@style/M3SetTitle"
+                        android:text="@string/r18g_rank_only" />
+
+                    <TextView
+                        style="@style/M3SetDesc"
+                        android:text="@string/r18g_rank_only_desc" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/r18g_rank_only"
+                    style="@style/M3SetSwitch" />
+
+            </RelativeLayout>
+
+            <!-- ===== 第 4 组：搜索自动补页 ===== -->
+            <RelativeLayout
+                android:id="@+id/search_auto_fill_rela"
+                style="@style/M3SetRow"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/wit_row_top">
+
+                <LinearLayout style="@style/M3SetTexts">
+
+                    <TextView
+                        style="@style/M3SetTitle"
+                        android:text="@string/search_auto_fill_target" />
+
+                    <TextView
+                        style="@style/M3SetDesc"
+                        android:text="@string/search_auto_fill_target_desc" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/search_auto_fill_value"
+                    style="@style/M3SetValue" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/search_auto_fill_popular_rela"
+                style="@style/M3SetRow"
+                android:background="@drawable/wit_row_bottom">
+
+                <LinearLayout style="@style/M3SetTexts">
+
+                    <TextView
+                        style="@style/M3SetTitle"
+                        android:text="@string/search_auto_fill_popular" />
+
+                    <TextView
+                        style="@style/M3SetDesc"
+                        android:text="@string/search_auto_fill_popular_desc" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/search_auto_fill_popular"
+                    style="@style/M3SetSwitch" />
+
+            </RelativeLayout>
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+</LinearLayout>

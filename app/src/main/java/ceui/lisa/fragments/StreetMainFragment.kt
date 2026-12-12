@@ -540,7 +540,13 @@ class StreetMainFragment : BaseLazyFragment<FragmentBaseListBinding>() {
             binding.badgeType.text = metaLine(thumb, kind)
             bindPickup(binding, content.pickup)
 
-            binding.badgeR18.isVisible = (thumb.xRestrict ?: 0) > 0
+            val r18Level = thumb.xRestrict ?: 0
+            binding.badgeR18.isVisible = r18Level > 0
+            if (r18Level > 0) {
+                binding.badgeR18.text = getString(
+                    if (r18Level == 2) R.string.illust_badge_r18g else R.string.illust_badge_r18
+                )
+            }
             // aiType: 1 = 人工, 2 = AI 生成（网页端同款口径）；标签命中也算（issue #1252）
             binding.badgeAi.isVisible = IllustNovelFilter.isAiWork(
                 thumb.aiType == 2,
@@ -638,7 +644,13 @@ class StreetMainFragment : BaseLazyFragment<FragmentBaseListBinding>() {
         fun bind(thumb: StreetThumbnail) {
             binding.workTitle.text = thumb.title.orEmpty()
             binding.workAuthor.text = thumb.userName.orEmpty()
-            binding.badgeR18.isVisible = (thumb.xRestrict ?: 0) > 0
+            val r18Level = thumb.xRestrict ?: 0
+            binding.badgeR18.isVisible = r18Level > 0
+            if (r18Level > 0) {
+                binding.badgeR18.text = getString(
+                    if (r18Level == 2) R.string.illust_badge_r18g else R.string.illust_badge_r18
+                )
+            }
             val pageCount = thumb.pageCount ?: 0
             binding.pagesBadge.isVisible = pageCount > 1
             if (pageCount > 1) binding.pagesBadge.text = "${pageCount}P"

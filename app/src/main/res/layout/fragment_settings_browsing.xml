@@ -72,7 +72,7 @@
             <RelativeLayout
                 android:id="@+id/include_r18_in_home_feed_rela"
                 style="@style/M3SetRow"
-                android:background="@drawable/wit_row_bottom">
+                android:background="@drawable/wit_row_mid">
 
                 <LinearLayout style="@style/M3SetTexts">
 
@@ -87,6 +87,155 @@
 
                 <androidx.appcompat.widget.SwitchCompat
                     android:id="@+id/include_r18_in_home_feed"
+                    style="@style/M3SetSwitch" />
+
+            </RelativeLayout>
+
+            <!-- 「仅 R-18G」是上面总开关的细化：总开关关着时这一行跟着置灰并自动关回 -->
+            <RelativeLayout
+                android:id="@+id/r18g_feed_only_rela"
+                style="@style/M3SetRow"
+                android:background="@drawable/wit_row_bottom">
+
+                <LinearLayout style="@style/M3SetTexts">
+
+                    <TextView
+                        style="@style/M3SetTitle"
+                        android:text="@string/r18g_feed_only" />
+
+                    <TextView
+                        style="@style/M3SetDesc"
+                        android:text="@string/r18g_feed_only_desc" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/r18g_feed_only"
+                    style="@style/M3SetSwitch" />
+
+            </RelativeLayout>
+
+            <!-- 发现页 R18G 强化：总开关 + 三个货架子开关，子开关受总开关约束（关着时置灰并自动关回） -->
+            <RelativeLayout
+                android:id="@+id/r18g_discovery_boost_rela"
+                style="@style/M3SetRow"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/wit_row_top">
+
+                <LinearLayout style="@style/M3SetTexts">
+
+                    <TextView
+                        style="@style/M3SetTitle"
+                        android:text="@string/r18g_discovery_boost" />
+
+                    <TextView
+                        style="@style/M3SetDesc"
+                        android:text="@string/r18g_discovery_boost_desc" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/r18g_discovery_boost"
+                    style="@style/M3SetSwitch" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/r18g_new_works_only_rela"
+                style="@style/M3SetRow"
+                android:background="@drawable/wit_row_mid">
+
+                <LinearLayout style="@style/M3SetTexts">
+
+                    <TextView
+                        style="@style/M3SetTitle"
+                        android:text="@string/r18g_new_works_only" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/r18g_new_works_only"
+                    style="@style/M3SetSwitch" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/r18g_recent_hot_only_rela"
+                style="@style/M3SetRow"
+                android:background="@drawable/wit_row_mid">
+
+                <LinearLayout style="@style/M3SetTexts">
+
+                    <TextView
+                        style="@style/M3SetTitle"
+                        android:text="@string/r18g_recent_hot_only" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/r18g_recent_hot_only"
+                    style="@style/M3SetSwitch" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/r18g_site_recommend_only_rela"
+                style="@style/M3SetRow"
+                android:background="@drawable/wit_row_bottom">
+
+                <LinearLayout style="@style/M3SetTexts">
+
+                    <TextView
+                        style="@style/M3SetTitle"
+                        android:text="@string/r18g_site_recommend_only" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/r18g_site_recommend_only"
+                    style="@style/M3SetSwitch" />
+
+            </RelativeLayout>
+
+            <!-- 搜索自动补页（与「设置 → 18G」里那两项读写同一批 Settings 字段） -->
+            <RelativeLayout
+                android:id="@+id/search_auto_fill_rela"
+                style="@style/M3SetRow"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/wit_row_top">
+
+                <LinearLayout
+                    style="@style/M3SetTexts"
+                    android:layout_marginEnd="130dp">
+
+                    <TextView
+                        style="@style/M3SetTitle"
+                        android:text="@string/search_auto_fill_target" />
+
+                    <TextView
+                        style="@style/M3SetDesc"
+                        android:text="@string/search_auto_fill_target_desc" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/search_auto_fill_value"
+                    style="@style/M3SetValue" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/search_auto_fill_popular_rela"
+                style="@style/M3SetRow"
+                android:background="@drawable/wit_row_bottom">
+
+                <LinearLayout style="@style/M3SetTexts">
+
+                    <TextView
+                        style="@style/M3SetTitle"
+                        android:text="@string/search_auto_fill_popular" />
+
+                    <TextView
+                        style="@style/M3SetDesc"
+                        android:text="@string/search_auto_fill_popular_desc" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/search_auto_fill_popular"
                     style="@style/M3SetSwitch" />
 
             </RelativeLayout>

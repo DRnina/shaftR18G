@@ -119,6 +119,8 @@ class SearchNovelSeriesWebSource(private val searchModel: SearchModel) : FeedSou
         val r18Restriction = when (params.r18Mode) {
             R18Mode.SafeOnly -> 1
             R18Mode.R18Only -> 2
+            // 仅 R-18G：网页只能拉到 R18 全集，这一档在下面的 isHidden 判定里再按 x_restrict==2 筛
+            R18Mode.R18GOnly -> 3
             R18Mode.All -> 0
         }
         val globalR18 = Shaft.sSettings.isR18FilterTempEnable
@@ -312,6 +314,7 @@ internal fun buildWebNovelSearchParams(
     val r18Mode = when (searchModel.r18Restriction.value) {
         1 -> R18Mode.SafeOnly
         2 -> R18Mode.R18Only
+        3 -> R18Mode.R18GOnly
         else -> R18Mode.All
     }
     val onlyAi = searchModel.onlyAi.value == true
@@ -328,6 +331,9 @@ internal fun buildWebNovelSearchParams(
         mode = when (r18Mode) {
             R18Mode.SafeOnly -> "safe"
             R18Mode.R18Only -> "r18"
+            // 网页搜索只有 safe/r18/all 三档，没有「仅 R18G」：先按 r18 拉全量，再由
+            // toFeedItem 里的 r18Restriction 客户端筛 G。
+            R18Mode.R18GOnly -> "r18"
             R18Mode.All -> "all"
         },
         sMode = when (searchModel.searchType.value) {

@@ -155,22 +155,32 @@ public class FragmentViewPager extends BaseFragment<ViewpagerWithTablayoutBindin
 
         } else if (TextUtils.equals(title, Params.VIEW_PAGER_R18)) {
             baseBind.toolbar.setVisibility(View.GONE);
+            // 「R 页面仅显示 R-18G」（设置 → 界面 → 本开关）：
+            // Pixiv 只提供 week_r18g 一个原生 G 榜，其余四个榜没有 G 版，所以打开后
+            // ① tab 文案换成 G；② 数据交 RankIllustFeedFragment 按 x_restrict==2 客户端过滤。
+            // 本周那一格直接换 mode 到 week_r18g（官方原生榜，过滤是空转但保留同一套判定）。
+            final boolean r18gOnly = Shaft.sSettings.isR18gRankOnly();
             String[] CHINESE_TITLES = new String[]{
-                    Shaft.getContext().getString(R.string.r_eighteen),
-                    Shaft.getContext().getString(R.string.r_eighteen_weekly_rank),
-                    Shaft.getContext().getString(R.string.r_eighteen_male_rank),
-                    Shaft.getContext().getString(R.string.r_eighteen_female_rank),
-                    Shaft.getContext().getString(R.string.r_eighteen_ai_rank)
+                    Shaft.getContext().getString(
+                            r18gOnly ? R.string.r_eighteen_g : R.string.r_eighteen),
+                    Shaft.getContext().getString(
+                            r18gOnly ? R.string.r_eighteen_guro_rank : R.string.r_eighteen_weekly_rank),
+                    Shaft.getContext().getString(
+                            r18gOnly ? R.string.r_eighteen_male_g_rank : R.string.r_eighteen_male_rank),
+                    Shaft.getContext().getString(
+                            r18gOnly ? R.string.r_eighteen_female_g_rank : R.string.r_eighteen_female_rank),
+                    Shaft.getContext().getString(
+                            r18gOnly ? R.string.r_eighteen_ai_g_rank : R.string.r_eighteen_ai_rank)
             };
             // mode 写字面量而不借 RankIllustFeedFragment.ILLUST_MODES 的下标：那个数组的顺序
             // 是 RankActivity 的 tab 顺序，借下标等于把这页绑在它的排版上（改序即静默换榜）。
             // date 传 null = 当前榜单（走首屏磁盘缓存），与 legacy 传空串等价。
             mFragments = new Fragment[]{
-                    RankIllustFeedFragment.newInstance("day_r18", null),
-                    RankIllustFeedFragment.newInstance("week_r18", null),
-                    RankIllustFeedFragment.newInstance("day_male_r18", null),
-                    RankIllustFeedFragment.newInstance("day_female_r18", null),
-                    RankIllustFeedFragment.newInstance("day_r18_ai", null),
+                    RankIllustFeedFragment.newInstance("day_r18", null, r18gOnly),
+                    RankIllustFeedFragment.newInstance(r18gOnly ? "week_r18g" : "week_r18", null, r18gOnly),
+                    RankIllustFeedFragment.newInstance("day_male_r18", null, r18gOnly),
+                    RankIllustFeedFragment.newInstance("day_female_r18", null, r18gOnly),
+                    RankIllustFeedFragment.newInstance("day_r18_ai", null, r18gOnly),
             };
             baseBind.toolbarTitle.setText(R.string.string_r);
             // feeds 版靠 onResume 懒加载，必须 RESUME_ONLY_CURRENT：默认那档下 ViewPager 预创建的

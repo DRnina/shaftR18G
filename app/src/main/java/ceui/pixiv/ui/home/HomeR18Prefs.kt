@@ -20,6 +20,7 @@ object HomeR18Prefs {
 
     private const val MMKV_ID = "home_r18_prefs_v1"
     private const val KEY_INCLUDE_R18 = "include_r18_in_home_feed"
+    private const val KEY_R18G_ONLY = "r18g_only_in_home_feed"
 
     private val store: MMKV by lazy { MMKV.mmkvWithID(MMKV_ID) }
 
@@ -30,6 +31,32 @@ object HomeR18Prefs {
             return false
         }
         return store.decodeBool(KEY_INCLUDE_R18, false)
+    }
+
+    /**
+     * 混入的 R-18 部分是否只要 R-18G（x_restrict == 2）。
+     *
+     * 只在 [isEnabled] 为真时有意义：总开关关着就根本没有 R-18 混入，谈不上筛 G。
+     * 默认 false（保持历史行为：R-18 与 R-18G 混着推）。
+     */
+    @JvmStatic
+    fun isR18GOnly(): Boolean {
+        if (BuildConfig.IS_LITE) {
+            return false
+        }
+        if (!isEnabled()) {
+            return false
+        }
+        return store.decodeBool(KEY_R18G_ONLY, false)
+    }
+
+    @JvmStatic
+    fun setR18GOnly(enabled: Boolean) {
+        if (BuildConfig.IS_LITE) {
+            store.encode(KEY_R18G_ONLY, false)
+            return
+        }
+        store.encode(KEY_R18G_ONLY, enabled)
     }
 
     @JvmStatic

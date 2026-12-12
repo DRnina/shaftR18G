@@ -162,11 +162,19 @@ class RecmdNovelFeedFragment : NovelFeedFragment() {
             rankingNovels: List<Novel>,
             phase: FeedLoadPhase,
         ): List<FeedItem> {
-            val listItems = novels.mapNotNull { NovelFeedItem.of(it) }
+            // 「首页推荐仅包含 R-18G」：小说 tab 与插画 tab 共用同一个开关（HomeR18Prefs.isR18GOnly）。
+            // 现读设置而不是捕获：改完开关下拉刷新即生效。
+            val r18gOnly = HomeR18Prefs.isR18GOnly()
+            val listItems = novels.mapNotNull {
+                if (r18gOnly && (it.x_restrict ?: 0) != 2) return@mapNotNull null
+                NovelFeedItem.of(it)
+            }
             if (!phase.isFirstPage) {
                 return listItems
             }
-            val rankNovels = rankingNovels.filterNot { IllustNovelFilter.judge(it) }
+            val rankNovels = rankingNovels.filterNot {
+                (r18gOnly && (it.x_restrict ?: 0) != 2) || IllustNovelFilter.judge(it)
+            }
             return if (rankNovels.isEmpty()) {
                 listItems
             } else {

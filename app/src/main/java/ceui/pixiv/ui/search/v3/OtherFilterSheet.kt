@@ -224,10 +224,11 @@ class OtherFilterSheet : V3BottomSheetBase() {
             ) { draftGroupBySeries = it }
         }
 
-        // R-18 三选一
+        // R-18 四选一（「仅 R-18G」只留 x_restrict==2，与「仅 R-18」同机制客户端过滤）
         bindR18Row(binding.rowR18All,  R18Mode.All,      R.string.search_filter_v3_r18_all)
         bindR18Row(binding.rowR18Safe, R18Mode.SafeOnly, R.string.search_filter_v3_r18_safe)
         bindR18Row(binding.rowR18Only, R18Mode.R18Only,  R.string.search_filter_v3_r18_only)
+        bindR18Row(binding.rowR18GOnly, R18Mode.R18GOnly, R.string.search_filter_v3_r18g_only)
         renderR18Marks()
 
         // 「可能妨碍搜索的作品」二选一（illust / novel 共用，官方 app 同一行）
@@ -559,9 +560,11 @@ class OtherFilterSheet : V3BottomSheetBase() {
         binding.rowR18All.checkMark.isInvisible  = draftR18 != R18Mode.All
         binding.rowR18Safe.checkMark.isInvisible = draftR18 != R18Mode.SafeOnly
         binding.rowR18Only.checkMark.isInvisible = draftR18 != R18Mode.R18Only
+        binding.rowR18GOnly.checkMark.isInvisible = draftR18 != R18Mode.R18GOnly
         bindTierHint(binding.rowR18All, draftR18 == R18Mode.All, draftR18Persist, hasGlobal = false)
         bindTierHint(binding.rowR18Safe, draftR18 == R18Mode.SafeOnly, draftR18Persist, hasGlobal = false)
         bindTierHint(binding.rowR18Only, draftR18 == R18Mode.R18Only, draftR18Persist, hasGlobal = false)
+        bindTierHint(binding.rowR18GOnly, draftR18 == R18Mode.R18GOnly, draftR18Persist, hasGlobal = false)
     }
 
     // ── 「可能妨碍搜索的作品」（官方 app「其他条件」同名开关）──────────────

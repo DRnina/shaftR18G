@@ -304,6 +304,8 @@ object SearchFilterV3LegacyBridge {
             R18Mode.All -> 0
             R18Mode.SafeOnly -> 1
             R18Mode.R18Only -> 2
+            // 仅 R-18G：Mapper.searchR18Restriction==3 只放行 x_restrict==2
+            R18Mode.R18GOnly -> 3
         }
         // 「可能妨碍搜索的作品」：显示档写 null（不传参数，URL 与旧版一致），只有「不显示」
         // 才写 false 让 Repo 真的发 include_potential_violation_works=false。

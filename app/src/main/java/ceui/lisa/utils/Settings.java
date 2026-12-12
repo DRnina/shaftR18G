@@ -177,6 +177,31 @@ public class Settings {
     //主页显示R18
     private boolean mainViewR18 = false;
 
+    //主页 R 页面仅显示 R-18G（x_restrict=2）：5 个 R 榜换成 G 版，客户端二次过滤。重启生效
+    private boolean r18gRankOnly = false;
+
+    //发现页「R18G 强化」总开关 + 三个子开关（最新 / 当前最热 / 本月收藏，各自独立）。
+    //子开关只有在总开关打开时才生效，读取一律走 isR18gNewWorksOnly() 这类组合 getter。
+    private boolean r18gDiscoveryBoost = false;
+    private boolean r18gNewWorksOnly = false;
+    private boolean r18gRecentHotOnly = false;
+    private boolean r18gSiteRecommendOnly = false;
+
+    /**
+     * 搜索自动补页：目标「可见条数」（0 = 关闭）。
+     *
+     * 只在搜索的「仅 R-18G」档生效——那一档按 x_restrict==2 客户端过滤，一页 30 条常常剩 0 条，
+     * 用户翻不动也看不到东西。开启后首屏筛完不足这个条数就继续拉下一页合并，最多补到
+     * [ceui.pixiv.ui.search.SearchIllustFeedSource] 里定义的上限。
+     */
+    private int searchAutoFillTarget = 0;
+
+    /**
+     * 热度排序是否也参与自动补页。默认 false：热度排序每页都要借一次 Premium 号，
+     * 补 N 页就是 N 倍额度消耗，不能默认替用户烧。
+     */
+    private boolean searchAutoFillOnPopular = false;
+
     //是否启用 FIREBASE_ANALYTICS_COLLECTION
     private boolean isFirebaseEnable = true;
 
@@ -1189,6 +1214,69 @@ public class Settings {
 
     public void setMainViewR18(boolean mainViewR18) {
         this.mainViewR18 = mainViewR18;
+    }
+
+    /** 主页 R 页面仅显示 R-18G（x_restrict=2）。 */
+    public boolean isR18gRankOnly() {
+        return r18gRankOnly;
+    }
+
+    public void setR18gRankOnly(boolean r18gRankOnly) {
+        this.r18gRankOnly = r18gRankOnly;
+    }
+
+    /** 发现页 R18G 强化的总开关。关着时三个子开关一律读作 false。 */
+    public boolean isR18gDiscoveryBoost() {
+        return r18gDiscoveryBoost;
+    }
+
+    public void setR18gDiscoveryBoost(boolean r18gDiscoveryBoost) {
+        this.r18gDiscoveryBoost = r18gDiscoveryBoost;
+    }
+
+    /** 「最新」货架仅显示 R-18G；受 {@link #isR18gDiscoveryBoost()} 约束。 */
+    public boolean isR18gNewWorksOnly() {
+        return r18gDiscoveryBoost && r18gNewWorksOnly;
+    }
+
+    public void setR18gNewWorksOnly(boolean r18gNewWorksOnly) {
+        this.r18gNewWorksOnly = r18gNewWorksOnly;
+    }
+
+    /** 「当前最热」货架仅显示 R-18G；受总开关约束。 */
+    public boolean isR18gRecentHotOnly() {
+        return r18gDiscoveryBoost && r18gRecentHotOnly;
+    }
+
+    public void setR18gRecentHotOnly(boolean r18gRecentHotOnly) {
+        this.r18gRecentHotOnly = r18gRecentHotOnly;
+    }
+
+    /** 「本月收藏」货架仅显示 R-18G；受总开关约束。 */
+    public boolean isR18gSiteRecommendOnly() {
+        return r18gDiscoveryBoost && r18gSiteRecommendOnly;
+    }
+
+    public void setR18gSiteRecommendOnly(boolean r18gSiteRecommendOnly) {
+        this.r18gSiteRecommendOnly = r18gSiteRecommendOnly;
+    }
+
+    /** 搜索自动补页目标可见条数，0 = 关闭。只在「仅 R-18G」搜索档生效。 */
+    public int getSearchAutoFillTarget() {
+        return searchAutoFillTarget;
+    }
+
+    public void setSearchAutoFillTarget(int searchAutoFillTarget) {
+        this.searchAutoFillTarget = Math.max(0, searchAutoFillTarget);
+    }
+
+    /** 热度排序是否也自动补页（每页消耗一次借号额度）。 */
+    public boolean isSearchAutoFillOnPopular() {
+        return searchAutoFillOnPopular;
+    }
+
+    public void setSearchAutoFillOnPopular(boolean searchAutoFillOnPopular) {
+        this.searchAutoFillOnPopular = searchAutoFillOnPopular;
     }
 
     public boolean isUseArtworkV3() {

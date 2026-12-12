@@ -29,7 +29,7 @@
       "client_info": {
         "mobilesdk_app_id": "1:1040768197641:android:9f48f3a09ef8c24755c4d8",
         "android_client_info": {
-          "package_name": "ceui.pixiv.cshaft"
+          "package_name": "nina.pixiv18g.cshaft"
         }
       },
       "oauth_client": [],
@@ -48,7 +48,7 @@
       "client_info": {
         "mobilesdk_app_id": "1:1040768197641:android:d19edf6b5b22c1ed55c4d8",
         "android_client_info": {
-          "package_name": "ceui.pixiv.dshaft"
+          "package_name": "nina.pixiv18g.dshaft"
         }
       },
       "oauth_client": [],
@@ -67,7 +67,7 @@
       "client_info": {
         "mobilesdk_app_id": "1:1040768197641:android:79a3f78a28bfed9855c4d8",
         "android_client_info": {
-          "package_name": "ceui.pixiv.shaft"
+          "package_name": "nina.pixiv18g.shaft"
         }
       },
       "oauth_client": [],

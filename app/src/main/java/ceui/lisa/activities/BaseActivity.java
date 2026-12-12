@@ -324,11 +324,13 @@ public abstract class BaseActivity<Layout extends ViewBinding> extends AppCompat
             }
         }
         ComponentName component = intent.resolveActivity(activity.getPackageManager());
-        if (component == null) {
-            Common.showToast(activity.getString(R.string.saf_no_file_picker), true);
-            return;
+        if (component != null) {
+            // 能解析出来就走显式：vivo/iQOO 的管控只认显式 intent
+            intent.setComponent(component);
         }
-        intent.setComponent(component);
+        // resolveActivity 返回 null 不等于系统没有文件管理器：targetSdk ≥ 30 的包可见性、
+        // 厂商 ROM 改动都会让它查不到 DocumentsUI。这里退回隐式 intent 再试一次，
+        // 真没有处理器时 startActivityForResult 会抛 ActivityNotFoundException，那时才报错。
         try {
             activity.startActivityForResult(intent, requestCode);
         } catch (Exception e) {

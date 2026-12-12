@@ -394,8 +394,12 @@ open class RecmdIllustFeedFragment(
     }
 
     /** 详情 pager 回传 / 收藏后相关作品这些绕过 mapper 的入列路径，同样按「过滤已收藏」打标记。 */
-    override fun feedItemFromBean(bean: Illust?): IllustFeedItem? =
-        super.feedItemFromBean(bean)?.markBookmarkFiltered(hidesBookmarked(dataType))
+    override fun feedItemFromBean(bean: Illust?): IllustFeedItem? {
+        // 「仅 R-18G」：详情页回流、收藏相关作品插入等旁路入口同样只放行 x_restrict==2，
+        // 否则这些入口会把非 G 作品重新塞进首页，看起来就是「开关没生效」。
+        if (HomeR18Prefs.isR18GOnly() && (bean?.x_restrict ?: 0) != 2) return null
+        return super.feedItemFromBean(bean)?.markBookmarkFiltered(hidesBookmarked(dataType))
+    }
 
     /**
      * 把「首页推荐过滤已收藏」的开关状态同步到屏幕上的内容 —— 只在开关值真的变了时动列表，
@@ -600,8 +604,11 @@ open class RecmdIllustFeedFragment(
                 val page = body.page
                 val ids = page?.recommend?.ids.orEmpty() +
                     page?.recommendByTag.orEmpty().flatMap { it.ids.orEmpty() }
+                // 「首页推荐仅包含 R-18G」：开着时混入部分只要 xRestrict==2（1=R-18，2=R-18G），
+                // 关着保持历史行为（>0，R-18 与 R-18G 混着推）。
+                val r18gOnly = HomeR18Prefs.isR18GOnly()
                 val illusts = body.artworks(ids.distinct())
-                    .filter { it.xRestrict > 0 }
+                    .filter { if (r18gOnly) it.xRestrict == 2 else it.xRestrict > 0 }
                     .map { it.toIllust() }
                 Timber.d("fetchWebR18Recommend: fetched %d r18 illusts", illusts.size)
                 illusts
@@ -666,15 +673,23 @@ open class RecmdIllustFeedFragment(
             // 转换后 is_bookmarked 是真实值，所以它们同样会被这一档过滤。
             // 这里只打隐藏标记、不丢条目：关掉开关时它们要原地回来（见 FeedUiState.visibleItems）。
             val hideBookmarked = hidesBookmarked(dataType)
+            // 「首页推荐仅包含 R-18G」：整条流（全年龄主体 + R-18 混入）统一只留 x_restrict==2。
+            // 该开关只在「首页推荐包含 R-18 作品」也打开时才可能为真，见 HomeR18Prefs.isR18GOnly()。
+            // 现读设置而不是捕获：改完开关下拉刷新即生效，不用重建数据源。
+            val r18gOnly = HomeR18Prefs.isR18GOnly()
             val listItems = illusts.mapNotNull {
+                if (r18gOnly && (it.x_restrict ?: 0) != 2) return@mapNotNull null
                 IllustFeedItem.of(it)?.markBookmarkFiltered(hideBookmarked)
             }
             if (!phase.isFirstPage) {
                 return listItems
             }
             // 排行榜预览头也要滤掉屏蔽的作品/标签/画师（issue #543：主列表滤了、这里不滤，
-            // 被屏蔽内容就从首页顶部漏出来）；R18/AI 口味过滤照旧不适用——榜单不是个性化推荐
-            val rankBeans = rankingIllusts.filterNot { IllustNovelFilter.judge(it) }
+            // 被屏蔽内容就从首页顶部漏出来）；R18/AI 口味过滤照旧不适用——榜单不是个性化推荐。
+            // 「仅 R-18G」开启时同一档过滤：官方榜单预览里没有 G 向，滤完为空就是整块不显示。
+            val rankBeans = rankingIllusts.filterNot {
+                (r18gOnly && (it.x_restrict ?: 0) != 2) || IllustNovelFilter.judge(it)
+            }
             return if (rankBeans.isEmpty()) {
                 listItems
             } else {

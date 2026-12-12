@@ -320,13 +320,16 @@ enum class DurationBucket {
  * 同一机制），所以最多到 [FilterPersist.RememberHere]，长按第 2 下只能停在「仅这里记住」。
  */
 enum class R18Mode {
-    All, SafeOnly, R18Only;
+    All, SafeOnly, R18Only,
+    /** 仅 R-18G：只留 x_restrict == 2。官方搜索没有对应参数，与 [R18Only] 同机制客户端过滤。 */
+    R18GOnly;
 
     /** 该档是否接受这条作品；`x_restrict` 缺失（null）一律当全年龄(0)处理。 */
     fun accepts(xRestrict: Int?): Boolean = when (this) {
         All -> true
         SafeOnly -> (xRestrict ?: 0) <= 0
         R18Only -> (xRestrict ?: 0) > 0
+        R18GOnly -> (xRestrict ?: 0) == 2
     }
 }
 

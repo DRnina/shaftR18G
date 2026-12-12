@@ -73,13 +73,28 @@ class HotWorksIllustFeedSource(
     private val window: String?,
 ) : FeedSource<String> {
 
+    // 「仅 R-18G」把整页筛空 → 记住 nextUrl，下次下拉刷新从那里续拉（列表空着滑不动，
+    // 用户没有别的办法往下翻）。实例随 ViewModel 销毁，退出页面再进来回到第一页。
+    private var pendingResumeCursor: String? = null
+    private var resumeStreak: Int = 0
+
     override suspend fun load(cursor: String?): FeedPage<String> {
-        val (items, nextUrl) = fetchHotPage(source, type, window, cursor)
+        val r18gOnly = hotWorksR18gOnly(source)
+        val resumable = cursor == null && r18gOnly &&
+            pendingResumeCursor != null && resumeStreak < MAX_RESUME_STREAK
+        val effectiveCursor = if (resumable) pendingResumeCursor else cursor
+        val (items, nextUrl) = fetchHotPage(source, type, window, effectiveCursor)
         // gson 解析 + 过滤挪到 Default，保住 load 的 main-safe 契约
         val feedItems = withContext(Dispatchers.Default) {
             items.mapNotNull { mapHotIllustItem(it, source) }
         }
-        return FeedPage(feedItems.withMirroredBookmarks(), nextUrl?.takeIf { it.isNotEmpty() })
+        val normalizedNext = nextUrl?.takeIf { it.isNotEmpty() }
+        if (cursor == null && r18gOnly) {
+            val emptyAndHasMore = feedItems.isEmpty() && normalizedNext != null
+            pendingResumeCursor = if (emptyAndHasMore) normalizedNext else null
+            resumeStreak = if (emptyAndHasMore) resumeStreak + 1 else 0
+        }
+        return FeedPage(feedItems.withMirroredBookmarks(), normalizedNext)
     }
 }
 
@@ -89,13 +104,35 @@ class HotWorksNovelFeedSource(
     private val window: String?,
 ) : FeedSource<String> {
 
+    private var pendingResumeCursor: String? = null
+    private var resumeStreak: Int = 0
+
     override suspend fun load(cursor: String?): FeedPage<String> {
-        val (items, nextUrl) = fetchHotPage(source, "novel", window, cursor)
+        val r18gOnly = hotWorksR18gOnly(source)
+        val resumable = cursor == null && r18gOnly &&
+            pendingResumeCursor != null && resumeStreak < MAX_RESUME_STREAK
+        val effectiveCursor = if (resumable) pendingResumeCursor else cursor
+        val (items, nextUrl) = fetchHotPage(source, "novel", window, effectiveCursor)
         val feedItems = withContext(Dispatchers.Default) {
             items.mapNotNull { mapHotNovelItem(it, source) }
         }
-        return FeedPage(feedItems.withMirroredBookmarks(), nextUrl?.takeIf { it.isNotEmpty() })
+        val normalizedNext = nextUrl?.takeIf { it.isNotEmpty() }
+        if (cursor == null && r18gOnly) {
+            val emptyAndHasMore = feedItems.isEmpty() && normalizedNext != null
+            pendingResumeCursor = if (emptyAndHasMore) normalizedNext else null
+            resumeStreak = if (emptyAndHasMore) resumeStreak + 1 else 0
+        }
+        return FeedPage(feedItems.withMirroredBookmarks(), normalizedNext)
     }
+}
+
+/** 连续续拉页数上限：防止一路翻到天荒地老。 */
+private const val MAX_RESUME_STREAK = 10
+
+/** 「当前最热」走 RECENT、「本月收藏」走 TRENDING，各读自己的子开关。 */
+private fun hotWorksR18gOnly(source: HotWorksSource): Boolean = when (source) {
+    HotWorksSource.RECENT -> ceui.lisa.activities.Shaft.sSettings?.isR18gRecentHotOnly == true
+    HotWorksSource.TRENDING -> ceui.lisa.activities.Shaft.sSettings?.isR18gSiteRecommendOnly == true
 }
 
 // ── item.bean → FeedItem（跑在 Default 线程，纯函数，零捕获） ──
@@ -105,9 +142,24 @@ class HotWorksNovelFeedSource(
 private fun mapHotIllustItem(
     item: ShaftApiV2.TrendingWorkItem,
     source: HotWorksSource,
-): IllustFeedItem? = item.toIllustFeedItem(item.hotScore(source), logTag = "HotWorks")
+): IllustFeedItem? {
+    // 发现页「R18G 强化」子开关：「当前最热」走 RECENT，「本月收藏」走 TRENDING，各自独立。
+    // 现读设置而不是捕获：改完开关下拉刷新即生效，不用重建数据源。
+    val r18gOnly = when (source) {
+        HotWorksSource.RECENT -> ceui.lisa.activities.Shaft.sSettings?.isR18gRecentHotOnly == true
+        HotWorksSource.TRENDING -> ceui.lisa.activities.Shaft.sSettings?.isR18gSiteRecommendOnly == true
+    }
+    return item.toIllustFeedItem(item.hotScore(source), logTag = "HotWorks", r18gOnly = r18gOnly)
+}
 
 private fun mapHotNovelItem(
     item: ShaftApiV2.TrendingWorkItem,
     source: HotWorksSource,
-): NovelFeedItem? = item.toNovelFeedItem(item.hotScore(source), logTag = "HotWorks")
+): NovelFeedItem? {
+    // 小说 tab 与插画 tab 共用同一套子开关：「当前最热」走 RECENT，「本月收藏」走 TRENDING
+    val r18gOnly = when (source) {
+        HotWorksSource.RECENT -> ceui.lisa.activities.Shaft.sSettings?.isR18gRecentHotOnly == true
+        HotWorksSource.TRENDING -> ceui.lisa.activities.Shaft.sSettings?.isR18gSiteRecommendOnly == true
+    }
+    return item.toNovelFeedItem(item.hotScore(source), logTag = "HotWorks", r18gOnly = r18gOnly)
+}

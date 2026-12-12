@@ -277,6 +277,16 @@
                 <include
                     android:id="@+id/row_r18_only"
                     layout="@layout/cell_search_filter_check_row" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="18dp"
+                    android:background="@color/v3_border_2" />
+
+                <include
+                    android:id="@+id/row_r18_g_only"
+                    layout="@layout/cell_search_filter_check_row" />
             </LinearLayout>
 
             <Space

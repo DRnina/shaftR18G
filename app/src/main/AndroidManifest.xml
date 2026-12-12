@@ -42,6 +42,16 @@
             <action android:name="android.intent.action.ATTACH_DATA"/>
             <data android:mimeType="image/*"/>
         </intent>
+        <!--
+          SAF 目录选择器（下载根目录 / PDF 导出目录 / 本地库导入）：
+          BaseActivity.launchSafTreePicker 用 resolveActivity 找 DocumentsUI 的 ComponentName
+          再显式 setComponent（兜 vivo/iQOO 把隐式 intent 重定向到自家 LAUNCHER 的管控）。
+          targetSdk ≥ 30 的包可见性下，没这条声明 resolveActivity 恒返回 null，
+          于是明明系统有文件管理器也会误报「未找到系统管理器」。
+        -->
+        <intent>
+            <action android:name="android.intent.action.OPEN_DOCUMENT_TREE"/>
+        </intent>
     </queries>
     <application
         android:name=".activities.Shaft"

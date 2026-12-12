@@ -72,25 +72,54 @@ class PixivFeedSource<Resp : KListShow<*>>(
      */
     private val shouldRefreshAfterCacheHit: () -> Boolean = { true },
     private val mapper: (response: Resp, phase: FeedLoadPhase) -> List<FeedItem>,
+    /**
+     * 「筛空后续页」：客户端过滤（如「仅 R-18G」）可能把一整页滤空，此时列表空着、也滑不动，
+     * 用户永远触发不到「加载更多」。返回 true 时，[load] 会把被筛空那一页的 nextUrl 记下来，
+     * 下一次「刷新」（cursor == null，即下拉刷新）直接从那页续拉，而不是回到第一页。
+     *
+     * 续拉游标存在实例上：数据源随 ViewModel 销毁，所以退出页面再进来自然回到第一页。
+     * 默认 false（不改变任何既有页面行为）。
+     */
+    private val resumeNextOnEmpty: () -> Boolean = { false },
 ) : FeedSource<String> {
+
+    /** 上次「刷新」被筛空时留下的续拉游标；null = 下次刷新从第一页开始。 */
+    private var pendingResumeCursor: String? = null
+
+    /** 连续续拉的页数上限：防止一路往下翻到天荒地老（服务端也扛不住）。 */
+    private var resumeStreak: Int = 0
+
+    private companion object {
+        const val MAX_RESUME_STREAK = 10
+    }
 
     override fun refreshAfterCacheHit(): Boolean = shouldRefreshAfterCacheHit()
 
     override suspend fun load(cursor: String?): FeedPage<String> {
-        val phase = if (cursor == null) FeedLoadPhase.FirstPage else FeedLoadPhase.NextPage
-        val response: Resp = if (cursor == null) {
+        // 「刷新」时若上一页被筛空且还有下一页，就从留下那个游标续拉，而不是重回首屏。
+        val resumable = cursor == null && resumeNextOnEmpty() &&
+            pendingResumeCursor != null && resumeStreak < MAX_RESUME_STREAK
+        val effectiveCursor = if (resumable) pendingResumeCursor else cursor
+        val phase = if (effectiveCursor == null) FeedLoadPhase.FirstPage else FeedLoadPhase.NextPage
+        val response: Resp = if (effectiveCursor == null) {
             initialFetch()
         } else {
-            replayNextUrl(pagingGson, cursor, responseClass)
+            replayNextUrl(pagingGson, effectiveCursor, responseClass)
         }
         val nextCursor = nextCursorOf(response)
         // 条目映射可能不便宜（转换、过滤、逐条建模），挪到后台保住 main-safe 契约
         val items = withContext(Dispatchers.Default) { mapper(response, phase) }
+        // 整页被筛空 → 记住下一页；有内容或已到底 → 清空续拉状态（下次刷新回第一页）
+        if (cursor == null && resumeNextOnEmpty()) {
+            val emptyAndHasMore = items.isEmpty() && nextCursor != null
+            pendingResumeCursor = if (emptyAndHasMore) nextCursor else null
+            resumeStreak = if (emptyAndHasMore) resumeStreak + 1 else 0
+        }
         // 落盘首屏：只在映射出内容时缓存（首页整页被滤空 #729 时不存无用快照，否则每次冷启都
         // 读回它、映射成空再丢弃）。fire-and-forget——落盘只服务「下次冷启」，与本次刷新的展示无关，
         // 不能让 gson 序列化 + Room 写延迟新内容上屏（虽都在后台，但会推后 load 返回→UI 更新）。
         val store = cache
-        if (cursor == null && store != null && items.isNotEmpty()) {
+        if (effectiveCursor == null && store != null && items.isNotEmpty()) {
             cacheWriteScope.launch { store.write(response, nextCursor) }
         }
         return FeedPage(items = items, nextCursor = nextCursor)
@@ -145,6 +174,7 @@ inline fun <reified Resp : KListShow<*>> pixivFeedSource(
     cache: FeedFirstPageStore<Resp>? = null,
     noinline refreshAfterCacheHit: () -> Boolean = { true },
     noinline nextCursorOf: (Resp) -> String? = { it.nextPageUrl?.takeIf(String::isNotEmpty) },
+    noinline resumeNextOnEmpty: () -> Boolean = { false },
     noinline mapper: (response: Resp, phase: FeedLoadPhase) -> List<FeedItem>,
 ): PixivFeedSource<Resp> = PixivFeedSource(
     responseClass = Resp::class.java,
@@ -153,6 +183,7 @@ inline fun <reified Resp : KListShow<*>> pixivFeedSource(
     nextCursorOf = nextCursorOf,
     shouldRefreshAfterCacheHit = refreshAfterCacheHit,
     mapper = mapper,
+    resumeNextOnEmpty = resumeNextOnEmpty,
 )
 
 /**
@@ -174,6 +205,7 @@ inline fun <reified Resp : KListShow<*>> cachedPixivFeedSource(
     noinline initialFetch: suspend () -> Resp,
     noinline nextCursorOf: (Resp) -> String? = { it.nextPageUrl?.takeIf(String::isNotEmpty) },
     noinline refreshAfterCacheHit: () -> Boolean = { true },
+    noinline resumeNextOnEmpty: () -> Boolean = { false },
     noinline mapper: (response: Resp, phase: FeedLoadPhase) -> List<FeedItem>,
 ): PixivFeedSource<Resp> = PixivFeedSource(
     responseClass = Resp::class.java,
@@ -182,4 +214,5 @@ inline fun <reified Resp : KListShow<*>> cachedPixivFeedSource(
     nextCursorOf = nextCursorOf,
     shouldRefreshAfterCacheHit = refreshAfterCacheHit,
     mapper = mapper,
+    resumeNextOnEmpty = resumeNextOnEmpty,
 )

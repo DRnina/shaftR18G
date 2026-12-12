@@ -82,7 +82,7 @@ android {
     testBuildType = providers.gradleProperty('SHAFT_TEST_BUILD_TYPE').getOrElse('debug')
 
     defaultConfig {
-        applicationId "ceui.pixiv"
+        applicationId "nina.pixiv18g"
         minSdkVersion 24
         targetSdkVersion 36
         versionCode 44100

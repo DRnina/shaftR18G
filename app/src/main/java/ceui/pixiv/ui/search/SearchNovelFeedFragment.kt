@@ -460,7 +460,45 @@ class SearchNovelFeedSource(
     override suspend fun loadFirstPageBypassingCache(): FeedPage<String> =
         loadPage(null, bypassCache = true)
 
+    /**
+     * 「仅 R-18G」自动补页：小说侧与插画侧同规则——筛完的可见条数不足目标就继续拉下一页，
+     * 直到够数、到底、或补满上限。目标 0 / 非 R-18G 档 / 热度排序未授权时只拉一页。
+     */
     private suspend fun loadPage(cursor: String?, bypassCache: Boolean): FeedPage<String> {
+        val first = loadSinglePage(cursor, bypassCache)
+        val target = autoFillTarget()
+        if (target <= 0) return first
+        var items = first.items
+        var next = first.nextCursor
+        var pages = 1
+        while (items.count { !it.hidden } < target && next != null && pages < MAX_SEARCH_AUTO_FILL_PAGES) {
+            val more = loadSinglePage(next, bypassCache)
+            items = items + more.items
+            next = more.nextCursor
+            pages++
+        }
+        return FeedPage(items, next, cacheBypass = first.cacheBypass)
+    }
+
+    /** 本次要补到多少条可见结果；0 = 不补页。 */
+    private fun autoFillTarget(): Int {
+        val settings = Shaft.sSettings ?: return 0
+        if ((searchModel.r18Restriction.value ?: 0) != 3) return 0
+        val target = settings.getSearchAutoFillTarget()
+        if (target <= 0) return 0
+        if (isPopularSort(searchModel.sortType.value) && !settings.isSearchAutoFillOnPopular()) {
+            return 0
+        }
+        return target
+    }
+
+    private fun isPopularSort(sort: String?): Boolean = when (sort) {
+        SortType.POPULAR_DESC, SortType.POPULAR_MALE_DESC,
+        SortType.POPULAR_FEMALE_DESC, SortType.POPULAR_PREVIEW -> true
+        else -> false
+    }
+
+    private suspend fun loadSinglePage(cursor: String?, bypassCache: Boolean): FeedPage<String> {
         val evidence = if (cursor == null) {
             SearchCacheEvidence(bypassCache).also { cacheEvidence = it }
         } else {
@@ -544,6 +582,11 @@ class SearchNovelFeedSource(
             list.nextUrl?.takeIf { it.isNotEmpty() },
             cacheBypass = evidence.record(fromCache, confirmedZeroR18),
         )
+    }
+
+    private companion object {
+        /** 自动补页的页数上限（同插画侧：240 条 / 每页 30 条 = 8 页，留 2 页余量）。 */
+        const val MAX_SEARCH_AUTO_FILL_PAGES = 10
     }
 
 }

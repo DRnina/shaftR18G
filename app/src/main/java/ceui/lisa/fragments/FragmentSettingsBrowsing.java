@@ -95,9 +95,11 @@ public class FragmentSettingsBrowsing extends SettingsPageFragment<FragmentSetti
 
         if (ceui.lisa.BuildConfig.IS_LITE) {
             baseBind.includeR18InHomeFeedRela.setVisibility(View.GONE);
+            baseBind.r18gFeedOnlyRela.setVisibility(View.GONE);
             baseBind.autoRefreshHomeFeedRela.setBackgroundResource(ceui.pixiv.witstudio.R.drawable.wit_row_single);
         } else {
             baseBind.includeR18InHomeFeedRela.setVisibility(View.VISIBLE);
+            baseBind.r18gFeedOnlyRela.setVisibility(View.VISIBLE);
             baseBind.autoRefreshHomeFeedRela.setBackgroundResource(ceui.pixiv.witstudio.R.drawable.wit_row_top);
             if (HomeR18Prefs.isEnabled() && !SessionManager.hasValidWebSession()) {
                 HomeR18Prefs.setEnabled(false);
@@ -116,10 +118,129 @@ public class FragmentSettingsBrowsing extends SettingsPageFragment<FragmentSetti
                     return;
                 }
                 HomeR18Prefs.setEnabled(isChecked);
+                // 总开关关掉时「仅 R-18G」失去意义，一并关回并置灰
+                if (!isChecked) {
+                    HomeR18Prefs.setR18GOnly(false);
+                    baseBind.r18gFeedOnly.setChecked(false);
+                }
+                baseBind.r18gFeedOnlyRela.setAlpha(isChecked ? 1f : 0.45f);
                 Common.showToast(getString(R.string.string_428), 2);
             });
             baseBind.includeR18InHomeFeedRela.setOnClickListener(v ->
                     baseBind.includeR18InHomeFeed.performClick());
+
+            // 「首页推荐仅包含 R-18G」：总开关的细化，只在总开关打开时可用
+            baseBind.r18gFeedOnly.setChecked(HomeR18Prefs.isR18GOnly());
+            baseBind.r18gFeedOnlyRela.setAlpha(HomeR18Prefs.isEnabled() ? 1f : 0.45f);
+            baseBind.r18gFeedOnly.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                if (isChecked == HomeR18Prefs.isR18GOnly()) {
+                    return;
+                }
+                if (isChecked && !HomeR18Prefs.isEnabled()) {
+                    buttonView.setChecked(false);
+                    Common.showToast(getString(R.string.r18g_feed_only_need_r18), 2);
+                    return;
+                }
+                HomeR18Prefs.setR18GOnly(isChecked);
+                Common.showToast(getString(R.string.string_428), 2);
+            });
+            baseBind.r18gFeedOnlyRela.setOnClickListener(v ->
+                    baseBind.r18gFeedOnly.performClick());
+
+            // ===== 发现页 R18G 强化：总开关 + 三个货架子开关（最新 / 当前最热 / 本月收藏）=====
+            // 子开关受总开关约束：总开关关着时点击会被回弹并提示，读取侧也一律返回 false。
+            baseBind.r18gDiscoveryBoost.setChecked(Shaft.sSettings.isR18gDiscoveryBoost());
+            baseBind.r18gDiscoveryBoost.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                Shaft.sSettings.setR18gDiscoveryBoost(isChecked);
+                if (!isChecked) {
+                    Shaft.sSettings.setR18gNewWorksOnly(false);
+                    Shaft.sSettings.setR18gRecentHotOnly(false);
+                    Shaft.sSettings.setR18gSiteRecommendOnly(false);
+                    baseBind.r18gNewWorksOnly.setChecked(false);
+                    baseBind.r18gRecentHotOnly.setChecked(false);
+                    baseBind.r18gSiteRecommendOnly.setChecked(false);
+                }
+                final float alpha = isChecked ? 1f : 0.45f;
+                baseBind.r18gNewWorksOnlyRela.setAlpha(alpha);
+                baseBind.r18gRecentHotOnlyRela.setAlpha(alpha);
+                baseBind.r18gSiteRecommendOnlyRela.setAlpha(alpha);
+                Common.showToast(getString(R.string.string_428), 2);
+                Local.setSettings(Shaft.sSettings);
+            });
+            baseBind.r18gDiscoveryBoostRela.setOnClickListener(v ->
+                    baseBind.r18gDiscoveryBoost.performClick());
+
+            // 子开关 1：「最新」货架
+            baseBind.r18gNewWorksOnly.setChecked(Shaft.sSettings.isR18gNewWorksOnly());
+            baseBind.r18gNewWorksOnly.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                if (isChecked == Shaft.sSettings.isR18gNewWorksOnly()) {
+                    return;
+                }
+                if (isChecked && !Shaft.sSettings.isR18gDiscoveryBoost()) {
+                    buttonView.setChecked(false);
+                    Common.showToast(getString(R.string.r18g_discovery_child_need_boost), 2);
+                    return;
+                }
+                Shaft.sSettings.setR18gNewWorksOnly(isChecked);
+                Common.showToast(getString(R.string.string_428), 2);
+                Local.setSettings(Shaft.sSettings);
+            });
+            baseBind.r18gNewWorksOnlyRela.setOnClickListener(v ->
+                    baseBind.r18gNewWorksOnly.performClick());
+
+            // 子开关 2：「当前最热」货架
+            baseBind.r18gRecentHotOnly.setChecked(Shaft.sSettings.isR18gRecentHotOnly());
+            baseBind.r18gRecentHotOnly.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                if (isChecked == Shaft.sSettings.isR18gRecentHotOnly()) {
+                    return;
+                }
+                if (isChecked && !Shaft.sSettings.isR18gDiscoveryBoost()) {
+                    buttonView.setChecked(false);
+                    Common.showToast(getString(R.string.r18g_discovery_child_need_boost), 2);
+                    return;
+                }
+                Shaft.sSettings.setR18gRecentHotOnly(isChecked);
+                Common.showToast(getString(R.string.string_428), 2);
+                Local.setSettings(Shaft.sSettings);
+            });
+            baseBind.r18gRecentHotOnlyRela.setOnClickListener(v ->
+                    baseBind.r18gRecentHotOnly.performClick());
+
+            // 子开关 3：「本月收藏」货架
+            baseBind.r18gSiteRecommendOnly.setChecked(Shaft.sSettings.isR18gSiteRecommendOnly());
+            baseBind.r18gSiteRecommendOnly.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                if (isChecked == Shaft.sSettings.isR18gSiteRecommendOnly()) {
+                    return;
+                }
+                if (isChecked && !Shaft.sSettings.isR18gDiscoveryBoost()) {
+                    buttonView.setChecked(false);
+                    Common.showToast(getString(R.string.r18g_discovery_child_need_boost), 2);
+                    return;
+                }
+                Shaft.sSettings.setR18gSiteRecommendOnly(isChecked);
+                Common.showToast(getString(R.string.string_428), 2);
+                Local.setSettings(Shaft.sSettings);
+            });
+            baseBind.r18gSiteRecommendOnlyRela.setOnClickListener(v ->
+                    baseBind.r18gSiteRecommendOnly.performClick());
+
+            // 搜索自动补页：与「设置 → 18G」那两项读写同一批 Settings 字段，两处天然同步
+            refreshAutoFillValue();
+            baseBind.searchAutoFillRela.setOnClickListener(v -> showAutoFillPicker());
+            baseBind.searchAutoFillPopular.setChecked(Shaft.sSettings.isSearchAutoFillOnPopular());
+            baseBind.searchAutoFillPopular.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                Shaft.sSettings.setSearchAutoFillOnPopular(isChecked);
+                Common.showToast(getString(R.string.string_428), 2);
+                Local.setSettings(Shaft.sSettings);
+            });
+            baseBind.searchAutoFillPopularRela.setOnClickListener(v ->
+                    baseBind.searchAutoFillPopular.performClick());
+
+            // 进页时按总开关状态置灰三个子开关
+            final float childAlpha = Shaft.sSettings.isR18gDiscoveryBoost() ? 1f : 0.45f;
+            baseBind.r18gNewWorksOnlyRela.setAlpha(childAlpha);
+            baseBind.r18gRecentHotOnlyRela.setAlpha(childAlpha);
+            baseBind.r18gSiteRecommendOnlyRela.setAlpha(childAlpha);
         }
 
         baseBind.saveHistory.setChecked(Shaft.sSettings.isSaveViewHistory());
@@ -555,6 +676,83 @@ public class FragmentSettingsBrowsing extends SettingsPageFragment<FragmentSetti
             baseBind.chromeCustomTabsDesc.setText(R.string.chrome_custom_tabs_desc);
         }
         syncingChromeSwitch = false;
+    }
+
+    // ── 搜索自动补页（与 FragmentSettingsR18G 里的同名方法逻辑一致，共用同一批 Settings 字段）──
+
+    /** 预设档位；0（关闭）与「自定义…」在 showAutoFillPicker 里补进去。 */
+    private static final int[] AUTO_FILL_PRESETS = {30, 60, 90, 120, 240};
+
+    private void refreshAutoFillValue() {
+        int target = Shaft.sSettings.getSearchAutoFillTarget();
+        baseBind.searchAutoFillValue.setText(target > 0
+                ? getString(R.string.search_auto_fill_count, target)
+                : getString(R.string.search_auto_fill_off));
+    }
+
+    private void showAutoFillPicker() {
+        final java.util.List<String> labels = new java.util.ArrayList<>();
+        final java.util.List<Integer> values = new java.util.ArrayList<>();
+        labels.add(getString(R.string.search_auto_fill_off));
+        values.add(0);
+        for (int preset : AUTO_FILL_PRESETS) {
+            labels.add(getString(R.string.search_auto_fill_count, preset));
+            values.add(preset);
+        }
+        labels.add(getString(R.string.search_auto_fill_custom));
+        values.add(-1);
+
+        final int current = Shaft.sSettings.getSearchAutoFillTarget();
+        int checkedIndex = 0;
+        for (int i = 0; i < values.size(); i++) {
+            if (values.get(i) == current) {
+                checkedIndex = i;
+                break;
+            }
+        }
+        new WitDialog.CheckableDialogBuilder(mActivity)
+                .setCheckedIndex(checkedIndex)
+                .addItems(labels.toArray(new String[0]), (dialog, which) -> {
+                    int value = values.get(which);
+                    dialog.dismiss();
+                    if (value == -1) {
+                        showCustomAutoFillInput();
+                    } else {
+                        Shaft.sSettings.setSearchAutoFillTarget(value);
+                        refreshAutoFillValue();
+                        Local.setSettings(Shaft.sSettings);
+                        Common.showToast(getString(R.string.string_428), 2);
+                    }
+                })
+                .show();
+    }
+
+    private void showCustomAutoFillInput() {
+        final WitDialog.EditTextDialogBuilder builder =
+                new WitDialog.EditTextDialogBuilder(mActivity);
+        int current = Shaft.sSettings.getSearchAutoFillTarget();
+        builder.setTitle(getString(R.string.search_auto_fill_custom_title))
+                .setPlaceholder(getString(R.string.search_auto_fill_custom_hint))
+                .setDefaultText(current > 0 ? String.valueOf(current) : "")
+                .setInputType(android.text.InputType.TYPE_CLASS_NUMBER)
+                .addAction(android.R.string.cancel, (dialog, index) -> dialog.dismiss())
+                .addAction(android.R.string.ok, (dialog, index) -> {
+                    CharSequence entered = builder.getEditText().getText();
+                    int value;
+                    try {
+                        value = Integer.parseInt(entered.toString().trim());
+                    } catch (NumberFormatException e) {
+                        value = 0;
+                    }
+                    if (value < 0) value = 0;
+                    if (value > 3000) value = 3000;
+                    Shaft.sSettings.setSearchAutoFillTarget(value);
+                    refreshAutoFillValue();
+                    Local.setSettings(Shaft.sSettings);
+                    Common.showToast(getString(R.string.string_428), 2);
+                    dialog.dismiss();
+                })
+                .show();
     }
 
 }

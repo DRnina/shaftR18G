@@ -218,6 +218,8 @@ fun shouldHideSearchIllust(
     val r18Hidden = when (r18Restriction) {
         1 -> isR18File || (globalR18FilterOn && IllustNovelFilter.hitsR18Filter(illust))
         2 -> !isR18File
+        // 仅 R-18G：只留 x_restrict==2（1=R-18，2=R-18G）
+        3 -> (illust.x_restrict ?: 0) != 2
         else -> globalR18FilterOn && IllustNovelFilter.hitsR18Filter(illust)
     }
     if (r18Hidden) return true
@@ -252,6 +254,8 @@ fun shouldHideSearchNovel(
     val r18Hidden = when (r18Restriction) {
         1 -> isR18File || (globalR18FilterOn && IllustNovelFilter.hitsR18Filter(novel))
         2 -> !isR18File
+        // 仅 R-18G：只留 x_restrict==2（1=R-18，2=R-18G）
+        3 -> (novel.x_restrict ?: 0) != 2
         else -> globalR18FilterOn && IllustNovelFilter.hitsR18Filter(novel)
     }
     if (r18Hidden) return true
