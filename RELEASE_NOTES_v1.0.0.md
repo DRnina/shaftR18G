@@ -1,5 +1,114 @@
 # ShaftR18G v1.0.0
 
+The first release.
+
+**Derived from [CeuiLiSA/Pixiv-Shaft](https://github.com/CeuiLiSA/Pixiv-Shaft), `classic` branch `85e62a2` (v4.9.14).**
+
+Every original feature (recommended feed, rankings, tags, bookmarks, FANBOX, pixiv COMIC, novel reader,
+batch download, AI upscaling, smart cut-out, manga translation, ugoira interpolation, multi-account
+switching, network self-check) is retained. On top of that, the whole R-18G pipeline has been wired up.
+
+---
+
+## New
+
+### R-18 and R-18G badges are distinguished
+
+Pixiv's `x_restrict` has two values: `1` = R-18, `2` = R-18G.
+The original app shows both as `R-18`; this build shows them separately.
+
+### Home R page can be switched to G-only
+
+Settings → Appearance → "R page shows R-18G only".
+When enabled, all five rankings are replaced with their G counterparts:
+
+| Original | Becomes |
+|---|---|
+| Daily R / Weekly R / Male R / Female R / AI R | Daily G / Weekly G / Male G / Female G / AI G |
+
+"Weekly G" uses Pixiv's official `week_r18g` ranking natively; the other four are filtered client-side
+from the corresponding R18 rankings by `x_restrict == 2`.
+
+### Home recommendations can be R-18G-only
+
+Settings → Browsing & Search → "Home feed shows R-18G works only".
+The entire feed (illust / manga / novel) keeps only R-18G works.
+
+### Discovery shelves controlled independently
+
+Settings → Browsing & Search → "R18G boost (Discovery)" master switch + three child switches:
+
+- "Latest" shows R-18G only
+- "Hot now" shows R-18G only
+- "Most bookmarked this month" shows R-18G only
+
+The child switches are gated by the master switch and apply to all three tabs (illust / manga / novel).
+
+### Search gains an "R-18G only" filter
+
+Search → Filter → Other conditions → R-18 restriction: four options become five.
+
+### Search auto-fill
+
+With the R-18G filter, a whole page (30 items) can be filtered down to 0, leaving the list empty and
+unscrollable (so "load more" never triggers). With auto-fill on, when the filtered page has fewer
+items than the target, the next page is fetched and merged automatically.
+
+| Item | Description |
+|---|---|
+| Target count | Presets 30 / 60 / 90 / 120 / 240, plus custom input (max 3000) |
+| Page cap | 10 pages |
+| Applies to | "R-18G only" search mode only |
+| Popularity sort | Off by default (each extra page burns one borrowed-account quota); needs explicit opt-in |
+
+### New "18G" settings category
+
+An 11th category on the settings home page, gathering the scattered R-18G switches in one place.
+It stays in sync with the original locations (both read/write the same fields).
+
+---
+
+## Fixes
+
+| Issue | Fix |
+|---|---|
+| "System file manager not found" when picking a custom download folder | Package visibility on targetSdk ≥ 30 made `resolveActivity` unable to see DocumentsUI. Added the `<queries>` declaration and fall back to an implicit intent when resolution fails |
+| Version `A1.0.0` made "check for updates" always report an update | `isNewerVersion` now extracts numeric segments with a regex |
+
+---
+
+## Install
+
+- Package name `nina.pixiv18g.pshaft`; coexists with upstream Shaft (`ceui.pixiv.pshaft`) and the official Pixiv app
+- You need to sign in to your Pixiv account on first launch
+- To see R-18 content, enable R-18 browsing on your Pixiv account web settings
+
+---
+
+## Known limitations
+
+- **R-18G content is inherently scarce.** Pixiv only produces a limited number of G-rated works per week,
+  so short lists after filtering are expected.
+- "Most bookmarked this month" ranks by a composite server-side score; G-rated works naturally have fewer
+  bookmarks, so it is often empty even with auto-fill.
+- "Sort by popularity" borrows a Premium account; when the quota runs out it falls back to the preview tier.
+  This is the upstream server-side policy and is unchanged.
+
+---
+
+## License
+
+GPL-2.0. Core work by [CeuiLiSA](https://github.com/CeuiLiSA) and
+[all contributors](https://github.com/CeuiLiSA/Pixiv-Shaft/graphs/contributors).
+This build only adds R-18G-related features on top of that.
+
+---
+---
+
+# 中文
+
+# ShaftR18G v1.0.0
+
 第一个发行版本。
 
 **衍生自 [CeuiLiSA/Pixiv-Shaft](https://github.com/CeuiLiSA/Pixiv-Shaft) 的 `classic` 分支 `85e62a2`（v4.9.14）。**
