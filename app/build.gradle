@@ -171,16 +171,16 @@ android {
             signingConfig = hasShaftKeystore ? signingConfigs.shaft : signingConfigs.debug
 
             applicationIdSuffix ".cshaft"
-            resValue "string", "app_name", "Shaft(Debug)"
+            resValue "string", "app_name", "ShaftR18G(Debug)"
         }
         release {
             minifyEnabled true
             shrinkResources = true
-            if (providers.gradleProperty('shaft.ci.releaseCache').getOrElse('false') == 'true') {
-                // CI 的 Release 测试与预热共用稳定的 mapping ID，正式包继续上传 mapping。
-                firebaseCrashlytics {
-                    mappingFileUploadEnabled false
-                }
+            // 派生版本：Firebase 已搁置（包名改成了 nina.pixiv18g.*，原来的 Firebase 项目不认），
+            // 且 mapping 上传要连 firebasecrashlyticssymbols.googleapis.com，网络不通会直接
+            // 让整个 release 构建 FAILED。无条件关掉。
+            firebaseCrashlytics {
+                mappingFileUploadEnabled false
             }
             buildConfigField "boolean", "IS_DEBUG_MODE", "false"
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -188,7 +188,7 @@ android {
             signingConfig = hasShaftKeystore ? signingConfigs.shaft : signingConfigs.debug
 
             applicationIdSuffix ".pshaft"
-            resValue "string", "app_name", "Shaft"
+            resValue "string", "app_name", "ShaftR18G"
         }
     }
 
