@@ -23,7 +23,7 @@ class LatestNovelFeedFragment : NovelFeedFragment() {
             slot = "latest-novel",
             initialFetch = { Client.appApi.getNewNovels() },
             // 「仅 R-18G」把整页筛空时，下拉刷新改为续拉下一页
-            resumeNextOnEmpty = { ceui.lisa.activities.Shaft.sSettings?.isR18gNewWorksOnly == true },
+            resumeNextOnEmpty = { ceui.lisa.utils.R18gSettingsBridge.isNewWorksOnly() },
         ) { resp, _ ->
             mapLatestNovels(resp.displayList)
         }
@@ -33,7 +33,7 @@ class LatestNovelFeedFragment : NovelFeedFragment() {
         /** 页响应 → 条目。跑在 Default 线程、被 VM 长期持有，放伴生对象保证零捕获。 */
         private fun mapLatestNovels(novels: List<Novel>): List<FeedItem> {
             // 「R18G 强化（发现页）」→「最新」子开关：小说 tab 与插画 tab 共用同一个开关
-            val r18gOnly = ceui.lisa.activities.Shaft.sSettings?.isR18gNewWorksOnly == true
+            val r18gOnly = ceui.lisa.utils.R18gSettingsBridge.isNewWorksOnly()
             return novels.mapNotNull {
                 if (r18gOnly && (it.x_restrict ?: 0) != 2) return@mapNotNull null
                 NovelFeedItem.of(it)

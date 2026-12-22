@@ -48,7 +48,7 @@ class LatestIllustFeedFragment : IllustFeedFragment() {
             slot = "latest-$contentType",
             initialFetch = { api.get().getNewIllusts(contentType) },
             // 「仅 R-18G」把整页筛空时，下拉刷新改为续拉下一页（列表空着滑不动，用户没别的办法往下翻）
-            resumeNextOnEmpty = { ceui.lisa.activities.Shaft.sSettings?.isR18gNewWorksOnly == true },
+            resumeNextOnEmpty = { ceui.lisa.utils.R18gSettingsBridge.isNewWorksOnly() },
         ) { resp, phase ->
             mapLatestPage(pool, resp.displayList, phase, contentType)
         }
@@ -86,7 +86,7 @@ class LatestIllustFeedFragment : IllustFeedFragment() {
             }
             // 「R18G 强化（发现页）」→「最新」子开关：只留 x_restrict==2（1=R-18，2=R-18G）。
             // 现读设置而不是捕获：改完开关下拉刷新即生效，不用重建数据源。
-            val r18gOnly = ceui.lisa.activities.Shaft.sSettings?.isR18gNewWorksOnly == true
+            val r18gOnly = ceui.lisa.utils.R18gSettingsBridge.isNewWorksOnly()
             return illusts.mapNotNull {
                 if (r18gOnly && (it.x_restrict ?: 0) != 2) return@mapNotNull null
                 IllustFeedItem.of(it)

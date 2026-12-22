@@ -4013,4 +4013,34 @@
     <string name="history_search_return_local">端末の検索結果に戻る</string>
     <string name="history_search_online_results">クラウドの閲覧履歴</string>
     <string name="history_search_online_partial">クラウドの検索が完了していません。再試行してください。</string>
+
+    <!-- ===== ShaftR18G derivative additions (English fallback) ===== -->
+    <string name="r_eighteen_g">Daily G</string>
+    <string name="r_eighteen_male_g_rank">Male G</string>
+    <string name="r_eighteen_female_g_rank">Female G</string>
+    <string name="r_eighteen_ai_g_rank">AI G</string>
+    <string name="r18g_rank_only">R page shows R-18G only</string>
+    <string name="r18g_rank_only_desc">Replaces all five rankings on the home R page (daily / weekly / male / female / AI) with their G versions, keeping only x_restrict=2 works. R-18G works are scarce, so lists may be short. Takes effect after restart.</string>
+    <string name="r18g_feed_only">Home feed shows R-18G works only</string>
+    <string name="r18g_feed_only_desc">Requires \"Include R-18 works in home feed\" above. When on, the feed keeps only R-18G (x_restrict=2) works.</string>
+    <string name="r18g_feed_only_need_r18">Enable \"Include R-18 works in home feed\" first</string>
+    <string name="r18g_discovery_boost">R18G boost (Discovery)</string>
+    <string name="r18g_discovery_boost_desc">Master switch. The three \"R-18G only\" options below depend on it. They apply independently to Latest / Hot now / Most bookmarked this month on the Discovery page.</string>
+    <string name="r18g_new_works_only">\"Latest\" shows R-18G only</string>
+    <string name="r18g_recent_hot_only">\"Hot now\" shows R-18G only</string>
+    <string name="r18g_site_recommend_only">\"Most bookmarked this month\" shows R-18G only</string>
+    <string name="r18g_discovery_child_need_boost">Enable \"R18G boost (Discovery)\" first</string>
+    <string name="about_follow_x">X (Twitter) @DR_nina_fo_bili</string>
+    <string name="about_derivative_notice">This app is based on CeuiLiSA/Pixiv-Shaft, modified and open-sourced under GPL-2.0. Original copyright belongs to CeuiLiSA.</string>
+    <string name="search_filter_v3_r18g_only">R-18G only</string>
+    <string name="settings_cat_r18g">18G</string>
+    <string name="search_auto_fill_target">Search auto-fill</string>
+    <string name="search_auto_fill_target_desc">Applies to the \"R-18G only\" search mode only. When the filtered page has fewer items than this target, the next page is fetched and merged automatically (up to 10 pages). \"Off\" = no auto-fill.</string>
+    <string name="search_auto_fill_off">Off</string>
+    <string name="search_auto_fill_custom">Custom…</string>
+    <string name="search_auto_fill_count">%1$d items</string>
+    <string name="search_auto_fill_popular">Also auto-fill on popularity sort</string>
+    <string name="search_auto_fill_popular_desc">Popularity sort borrows a Premium account for each page, multiplying quota usage. Off by default.</string>
+    <string name="search_auto_fill_custom_title">Auto-fill target count</string>
+    <string name="search_auto_fill_custom_hint">Enter count, 0 = off</string>
 </resources>

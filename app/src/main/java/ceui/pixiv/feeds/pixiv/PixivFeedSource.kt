@@ -71,7 +71,6 @@ class PixivFeedSource<Resp : KListShow<*>>(
      * 免得 `refreshAfterCacheHit()` 在类内解析到方法本身、写成无限递归。
      */
     private val shouldRefreshAfterCacheHit: () -> Boolean = { true },
-    private val mapper: (response: Resp, phase: FeedLoadPhase) -> List<FeedItem>,
     /**
      * 「筛空后续页」：客户端过滤（如「仅 R-18G」）可能把一整页滤空，此时列表空着、也滑不动，
      * 用户永远触发不到「加载更多」。返回 true 时，[load] 会把被筛空那一页的 nextUrl 记下来，
@@ -81,6 +80,11 @@ class PixivFeedSource<Resp : KListShow<*>>(
      * 默认 false（不改变任何既有页面行为）。
      */
     private val resumeNextOnEmpty: () -> Boolean = { false },
+    /**
+     * 必须留在最后一个参数：调用方大量用 trailing lambda（`PixivFeedSource(...) { resp, phase -> }`），
+     * 末尾换成别的参数会让 lambda 绑错位置（PixivFeedSourceCacheTest 编译不过）。
+     */
+    private val mapper: (response: Resp, phase: FeedLoadPhase) -> List<FeedItem>,
 ) : FeedSource<String> {
 
     /** 上次「刷新」被筛空时留下的续拉游标；null = 下次刷新从第一页开始。 */

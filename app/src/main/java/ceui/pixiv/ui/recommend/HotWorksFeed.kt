@@ -131,8 +131,8 @@ private const val MAX_RESUME_STREAK = 10
 
 /** 「当前最热」走 RECENT、「本月收藏」走 TRENDING，各读自己的子开关。 */
 private fun hotWorksR18gOnly(source: HotWorksSource): Boolean = when (source) {
-    HotWorksSource.RECENT -> ceui.lisa.activities.Shaft.sSettings?.isR18gRecentHotOnly == true
-    HotWorksSource.TRENDING -> ceui.lisa.activities.Shaft.sSettings?.isR18gSiteRecommendOnly == true
+    HotWorksSource.RECENT -> ceui.lisa.utils.R18gSettingsBridge.isRecentHotOnly()
+    HotWorksSource.TRENDING -> ceui.lisa.utils.R18gSettingsBridge.isSiteRecommendOnly()
 }
 
 // ── item.bean → FeedItem（跑在 Default 线程，纯函数，零捕获） ──
@@ -146,8 +146,8 @@ private fun mapHotIllustItem(
     // 发现页「R18G 强化」子开关：「当前最热」走 RECENT，「本月收藏」走 TRENDING，各自独立。
     // 现读设置而不是捕获：改完开关下拉刷新即生效，不用重建数据源。
     val r18gOnly = when (source) {
-        HotWorksSource.RECENT -> ceui.lisa.activities.Shaft.sSettings?.isR18gRecentHotOnly == true
-        HotWorksSource.TRENDING -> ceui.lisa.activities.Shaft.sSettings?.isR18gSiteRecommendOnly == true
+        HotWorksSource.RECENT -> ceui.lisa.utils.R18gSettingsBridge.isRecentHotOnly()
+        HotWorksSource.TRENDING -> ceui.lisa.utils.R18gSettingsBridge.isSiteRecommendOnly()
     }
     return item.toIllustFeedItem(item.hotScore(source), logTag = "HotWorks", r18gOnly = r18gOnly)
 }
@@ -158,8 +158,8 @@ private fun mapHotNovelItem(
 ): NovelFeedItem? {
     // 小说 tab 与插画 tab 共用同一套子开关：「当前最热」走 RECENT，「本月收藏」走 TRENDING
     val r18gOnly = when (source) {
-        HotWorksSource.RECENT -> ceui.lisa.activities.Shaft.sSettings?.isR18gRecentHotOnly == true
-        HotWorksSource.TRENDING -> ceui.lisa.activities.Shaft.sSettings?.isR18gSiteRecommendOnly == true
+        HotWorksSource.RECENT -> ceui.lisa.utils.R18gSettingsBridge.isRecentHotOnly()
+        HotWorksSource.TRENDING -> ceui.lisa.utils.R18gSettingsBridge.isSiteRecommendOnly()
     }
     return item.toNovelFeedItem(item.hotScore(source), logTag = "HotWorks", r18gOnly = r18gOnly)
 }
